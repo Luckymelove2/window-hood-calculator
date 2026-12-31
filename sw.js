@@ -1,4 +1,4 @@
-const CACHE_NAME = 'window-hood-pwa-v1';
+const CACHE_NAME = 'window-hood-pwa-v4';
 
 const PRECACHE_URLS = [
   './',
@@ -39,6 +39,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (url.hostname === '127.0.0.1' || url.hostname === 'localhost') return;
 
   event.respondWith(
     caches.open(CACHE_NAME).then(async (cache) => {
