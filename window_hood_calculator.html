@@ -39,7 +39,7 @@
     button, input, select, textarea, label {
       touch-action: manipulation;
     }
-    @media (max-width: 1023px) {
+    @media (hover: none) and (pointer: coarse) {
       input[type="text"], input[type="number"], textarea, select {
         font-size: 16px !important;
       }
@@ -78,7 +78,7 @@
       }
     }
     .m3-sheet-enter {
-      animation: m3SheetUp 0.24s cubic-bezier(0.2, 0, 0, 1) forwards;
+      animation: m3SheetUp 0.24s cubic-bezier(0.2, 0, 0, 1);
     }
     @keyframes m3SheetUp {
       from { opacity: 0.7; transform: translateY(24px); }
@@ -119,11 +119,42 @@
       background: #faf9f6;
       transform: translate(17px, -50%);
     }
+    .m3-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      border: 2px solid rgba(28, 27, 31, 0.34);
+      background: transparent;
+      display: inline-grid;
+      place-content: center;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+      flex-shrink: 0;
+    }
+    .m3-checkbox:active {
+      transform: scale(0.92);
+    }
+    .m3-checkbox:checked {
+      background: #2d7a5f;
+      border-color: #2d7a5f;
+    }
+    .m3-checkbox:checked::after {
+      content: "";
+      width: 12px;
+      height: 12px;
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: 12px 12px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l4 4L19 7'/%3E%3C/svg%3E");
+    }
+    .app-scroll { scrollbar-gutter: stable; }
     .app-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
     .app-scroll::-webkit-scrollbar-track { background: transparent; }
     .app-scroll::-webkit-scrollbar-thumb { background: rgba(28, 27, 31, 0.2); border-radius: 9999px; }
     .safe-bottom { padding-bottom: max(0.35rem, env(safe-area-inset-bottom)); }
-    .toast-enter { animation: fadeSlideUp 0.2s cubic-bezier(0.2, 0, 0, 1) forwards; }
+    .toast-enter { animation: fadeSlideUp 0.2s cubic-bezier(0.2, 0, 0, 1); }
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
@@ -227,10 +258,19 @@
             <!-- Unified M3 Toolbar: Segmented View Switcher + Action Chips -->
             <div class="space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="inline-flex h-8 rounded-[8px] bg-[#eceae4] p-0.5 text-[12px]">
-                  <button id="btnViewSide" type="button" class="px-3 rounded-[6px] bg-white text-[#1c1b1f] font-semibold cursor-pointer touch-manipulation">按面</button>
-                  <button id="btnViewFloor" type="button" class="px-3 rounded-[6px] text-[#5f5e62] font-medium cursor-pointer touch-manipulation">按楼层</button>
-                  <button id="btnViewSize" type="button" class="px-3 rounded-[6px] text-[#5f5e62] font-medium cursor-pointer touch-manipulation">按大小</button>
+                <div class="inline-flex h-8 rounded-full border border-black/[0.14] overflow-hidden divide-x divide-black/[0.12] text-[12px]">
+                  <button id="btnViewSide" type="button" class="px-3 bg-[#dce5e1] text-[#1c2e28] font-semibold inline-flex items-center gap-1 cursor-pointer touch-manipulation transition">
+                    <svg id="icoViewSide" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+                    <span>按面</span>
+                  </button>
+                  <button id="btnViewFloor" type="button" class="px-3 bg-transparent text-[#5f5e62] hover:bg-black/[0.03] font-medium inline-flex items-center gap-1 cursor-pointer touch-manipulation transition">
+                    <svg id="icoViewFloor" class="hidden w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+                    <span>按楼层</span>
+                  </button>
+                  <button id="btnViewSize" type="button" class="px-3 bg-transparent text-[#5f5e62] hover:bg-black/[0.03] font-medium inline-flex items-center gap-1 cursor-pointer touch-manipulation transition">
+                    <svg id="icoViewSize" class="hidden w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+                    <span>按大小</span>
+                  </button>
                 </div>
                 <div class="flex items-center gap-1.5">
                   <button id="btnOpenBatchAdd" type="button" class="h-8 px-3 rounded-[8px] bg-[#eceae4] hover:bg-[#e3e0d8] active:opacity-80 text-[#1c1b1f] text-[12px] font-medium transition inline-flex items-center gap-1.5 cursor-pointer touch-manipulation">
@@ -268,41 +308,49 @@
 
           <!-- Populated Cutting View -->
           <div id="cuttingPopulated" class="hidden space-y-4">
+            <!-- 0. Ergonomic Scope Filter Bar (Multi-select sides to fabricate in batches) -->
+            <div id="cuttingScopeBar" class="hidden flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
+
             <!-- 1. M3 Tonal Material Summary Card -->
             <section id="orderMaterialSummary" class="rounded-[24px] bg-[#eceae4] p-4 sm:p-5 space-y-3.5"></section>
 
             <!-- 2. Cutting Progress & Controls Card -->
-            <section class="m3-card rounded-[20px] p-4 space-y-3">
+            <section class="bg-white shadow-[0_1px_2px_rgba(28,27,31,0.045),0_0_0_0.5px_rgba(28,27,31,0.04)] rounded-[20px] p-4 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 class="text-[15px] font-semibold text-[#1c1b1f]">6米下料进度</h2>
-                  <p id="cutStickProgressText" class="text-[12px] text-[#5f5e62] mt-0.5 tabular-nums">完成 0 / 0 支</p>
-                </div>
-                <div class="inline-flex h-8 rounded-[8px] bg-[#eceae4] p-0.5 text-[12px]">
-                  <button id="subCutPlan" type="button" class="px-3 rounded-[6px] bg-white text-[#1c1b1f] font-semibold cursor-pointer touch-manipulation">下料打勾</button>
-                  <button id="subBomTable" type="button" class="px-3 rounded-[6px] text-[#5f5e62] font-medium cursor-pointer touch-manipulation">明细汇总</button>
+                <h2 class="text-[15px] font-semibold text-[#1c1b1f]">6米下料进度</h2>
+                <div class="inline-flex h-8 rounded-full border border-black/[0.14] overflow-hidden divide-x divide-black/[0.12] text-[12px]">
+                  <button id="subCutPlan" type="button" class="px-3.5 bg-[#dce5e1] text-[#1c2e28] font-semibold inline-flex items-center gap-1 cursor-pointer touch-manipulation transition">
+                    <svg id="icoSubCutPlan" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+                    <span>下料打勾</span>
+                  </button>
+                  <button id="subBomTable" type="button" class="px-3.5 bg-transparent text-[#5f5e62] hover:bg-black/[0.03] font-medium inline-flex items-center gap-1 cursor-pointer touch-manipulation transition">
+                    <svg id="icoSubBomTable" class="hidden w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+                    <span>明细汇总</span>
+                  </button>
                 </div>
               </div>
 
               <!-- M3 Linear Progress Indicator -->
-              <div class="space-y-1.5">
-                <div class="flex items-center justify-between text-[12px]">
-                  <span id="cutProgressText" class="font-medium text-[#5f5e62]">已下料 0 / 0 段（0%）</span>
+              <div class="space-y-2">
+                <div class="flex items-baseline justify-between gap-2 text-[12px] tabular-nums">
+                  <span id="cutProgressText" class="font-medium text-[#5f5e62]">已下料 0 / 0 段 · 0 / 0 支</span>
+                  <span id="cutStickProgressText" class="text-[13px] font-bold text-[#1c1b1f]">0%</span>
                 </div>
-                <div class="w-full h-1.5 bg-[#eceae4] rounded-full overflow-hidden">
+                <div class="w-full h-2 bg-[#eceae4] rounded-full overflow-hidden">
                   <div id="cutProgressBar" class="h-full bg-[#2d7a5f] rounded-full transition-all duration-300" style="width:0%"></div>
                 </div>
               </div>
 
               <!-- Filter & Quick Actions -->
-              <div id="cutToolbar" class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-black/[0.06] text-[12px]">
+              <div id="cutToolbar" class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[12px]">
                 <label class="inline-flex items-center gap-1.5 h-8 px-3 rounded-[8px] border border-black/[0.14] text-[#5f5e62] has-[:checked]:bg-[#dce5e1] has-[:checked]:border-transparent has-[:checked]:text-[#1c2e28] has-[:checked]:font-semibold font-medium cursor-pointer touch-manipulation transition select-none">
-                  <input id="chkHideDoneSticks" type="checkbox" class="sr-only" />
+                  <input id="chkHideDoneSticks" type="checkbox" class="sr-only peer" />
+                  <svg class="hidden peer-checked:block w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
                   <span>隐藏已锯完</span>
                 </label>
                 <div class="flex items-center gap-1.5">
-                  <button id="btnExpandAllBuckets" type="button" class="h-8 px-3 rounded-[8px] bg-[#eceae4] hover:bg-[#e3e0d8] text-[#1c1b1f] font-medium cursor-pointer touch-manipulation">展开全部</button>
-                  <button id="btnResetChecks" type="button" class="h-8 px-3 rounded-[8px] text-[#b3261e] hover:bg-[#f9dedc]/60 font-medium cursor-pointer touch-manipulation">重置打勾</button>
+                  <button id="btnExpandAllBuckets" type="button" class="h-8 px-3 rounded-[8px] bg-[#eceae4] hover:bg-[#e3e0d8] text-[#1c1b1f] font-medium cursor-pointer touch-manipulation transition">展开全部</button>
+                  <button id="btnResetChecks" type="button" class="hidden h-8 px-3 rounded-[8px] text-[#b3261e] hover:bg-[#f9dedc]/60 font-medium cursor-pointer touch-manipulation transition">重置打勾</button>
                 </div>
               </div>
             </section>
@@ -426,24 +474,26 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
           <!-- Detailed Blueprint SVG -->
           <div class="order-2 lg:order-1 lg:col-span-7 m3-card rounded-[20px] overflow-hidden">
-            <div class="px-4 py-2.5 border-b border-black/[0.06] flex flex-wrap items-center justify-between gap-1.5 text-[12px] text-[#5f5e62]">
-              <span class="font-semibold text-[#1c1b1f]">样图预览</span>
-              <div class="flex items-center gap-2.5">
-                <div id="editorColorLegend" class="hidden flex items-center gap-2 text-[11px]">
-                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span>通孔</span>
-                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-purple-500"></span>单孔</span>
-                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-zinc-400"></span>光管</span>
-                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-500"></span>圆管</span>
-                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>底管</span>
+            <div class="px-4 py-2.5 border-b border-black/[0.06] space-y-2 text-[12px] text-[#5f5e62]">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold text-[#1c1b1f] whitespace-nowrap">样图预览</span>
+                <div class="flex items-center gap-2 shrink-0">
+                  <label class="inline-flex items-center gap-1.5 h-8 px-3 rounded-[8px] border border-black/[0.14] text-[#5f5e62] has-[:checked]:bg-[#dce5e1] has-[:checked]:border-transparent has-[:checked]:text-[#1c2e28] has-[:checked]:font-semibold font-medium cursor-pointer touch-manipulation select-none text-[12px] whitespace-nowrap shrink-0 transition">
+                    <input id="chkEditorPunchColor" type="checkbox" class="sr-only" />
+                    <span>冲孔色</span>
+                  </label>
+                  <button id="btnShareWinPng" type="button" class="h-8 px-3 rounded-[8px] bg-[#eceae4] hover:bg-[#e3e0d8] active:opacity-80 text-[#1c1b1f] text-[12px] font-medium flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer touch-manipulation" title="生成高清样图发给客户确认">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                    <span>发样图</span>
+                  </button>
                 </div>
-                <label class="inline-flex items-center gap-1.5 h-8 px-3 rounded-[8px] border border-black/[0.14] text-[#5f5e62] has-[:checked]:bg-[#dce5e1] has-[:checked]:border-transparent has-[:checked]:text-[#1c2e28] has-[:checked]:font-semibold font-medium cursor-pointer touch-manipulation select-none text-[12px] transition">
-                  <input id="chkEditorPunchColor" type="checkbox" class="sr-only" />
-                  <span>冲孔色</span>
-                </label>
-                <button id="btnShareWinPng" type="button" class="h-8 px-3 rounded-[8px] bg-[#eceae4] hover:bg-[#e3e0d8] active:opacity-80 text-[#1c1b1f] text-[12px] font-medium flex items-center gap-1.5 cursor-pointer touch-manipulation" title="生成高清样图发给客户确认">
-                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                  <span>发样图</span>
-                </button>
+              </div>
+              <div id="editorColorLegend" class="hidden flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+                <span class="inline-flex items-center gap-1 whitespace-nowrap"><span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>通孔</span>
+                <span class="inline-flex items-center gap-1 whitespace-nowrap"><span class="w-2 h-2 rounded-full bg-purple-500 shrink-0"></span>单孔</span>
+                <span class="inline-flex items-center gap-1 whitespace-nowrap"><span class="w-2 h-2 rounded-full bg-zinc-400 shrink-0"></span>光管</span>
+                <span class="inline-flex items-center gap-1 whitespace-nowrap"><span class="w-2 h-2 rounded-full bg-sky-500 shrink-0"></span>圆管</span>
+                <span class="inline-flex items-center gap-1 whitespace-nowrap"><span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>底管</span>
               </div>
             </div>
             <div class="blueprint-bg p-2 sm:p-3">
@@ -493,49 +543,49 @@
               <!-- Pure Unified Spatial Bar (Zero buttons inside!) -->
               <div id="edDimRegularPane" class="rounded-[16px] bg-[#f5f4f0] p-1.5 flex items-stretch gap-1">
                 <!-- Width Cell -->
-                <div class="flex-1 min-w-0 rounded-[12px] px-2 py-2 transition flex flex-col justify-center">
+                <div id="edWCell" class="flex-1 min-w-0 rounded-[12px] px-2 py-2 transition flex flex-col justify-center">
                   <div id="edWSingleBox" class="text-center">
                     <div class="text-[11px] font-medium text-[#5f5e62]">宽</div>
                     <input id="edW" type="text" inputmode="decimal" enterkeyhint="next" placeholder="0" class="w-full mt-0.5 bg-transparent text-center text-[21px] leading-tight font-bold tabular-nums text-[#1c1b1f] placeholder-[#b8b5ad] focus:outline-none" />
                   </div>
-                  <div id="edWSplitBox" class="hidden flex items-center gap-1">
+                  <div id="edWSplitBox" class="hidden flex items-center gap-2">
                     <label for="edWTop" class="flex-1 min-w-0 text-center cursor-text">
-                      <span class="block text-[10px] font-medium text-[#5f5e62] leading-none">上宽</span>
-                      <input id="edWTop" type="number" inputmode="decimal" step="any" placeholder="0" class="w-full mt-1 bg-transparent text-center text-[17px] leading-tight font-bold tabular-nums text-[#1c1b1f] placeholder-[#b8b5ad] focus:outline-none" />
+                      <span class="block text-[11px] font-medium text-[#5f5e62] leading-none">上宽</span>
+                      <input id="edWTop" type="number" inputmode="decimal" step="any" placeholder="0" class="w-full mt-1 bg-transparent text-center text-[19px] leading-tight font-bold tabular-nums text-[#1c1b1f] placeholder-[#b8b5ad] focus:outline-none" />
                     </label>
-                    <span class="w-px h-6 bg-black/[0.1] shrink-0"></span>
+                    <span class="w-px h-7 bg-black/[0.08] shrink-0"></span>
                     <label for="edWBottom" class="flex-1 min-w-0 text-center cursor-text">
-                      <span class="block text-[10px] font-medium text-[#5f5e62] leading-none">下宽</span>
-                      <input id="edWBottom" type="number" inputmode="decimal" step="any" placeholder="0" class="w-full mt-1 bg-transparent text-center text-[17px] leading-tight font-bold tabular-nums text-[#1c1b1f] placeholder-[#b8b5ad] focus:outline-none" />
+                      <span class="block text-[11px] font-medium text-[#5f5e62] leading-none">下宽</span>
+                      <input id="edWBottom" type="number" inputmode="decimal" step="any" placeholder="0" class="w-full mt-1 bg-transparent text-center text-[19px] leading-tight font-bold tabular-nums text-[#1c1b1f] placeholder-[#b8b5ad] focus:outline-none" />
                     </label>
                   </div>
                 </div>
 
-                <span class="self-center text-[15px] font-semibold text-[#9c9990] select-none shrink-0">×</span>
+                <span id="edDimMulSep" class="self-center text-[15px] font-semibold text-[#9c9990] select-none shrink-0">×</span>
 
                 <!-- Height Cell -->
-                <div class="flex-1 min-w-0 rounded-[12px] px-2 py-2 transition flex flex-col justify-center">
+                <div id="edHCell" class="flex-1 min-w-0 rounded-[12px] px-2 py-2 transition flex flex-col justify-center">
                   <div id="edHSingleBox" class="text-center">
                     <div class="text-[11px] font-medium text-[#5f5e62]">高</div>
                     <input id="edH" type="text" inputmode="decimal" enterkeyhint="next" placeholder="0" class="w-full mt-0.5 bg-transparent text-center text-[21px] leading-tight font-bold tabular-nums text-[#1c1b1f] placeholder-[#b8b5ad] focus:outline-none" />
                   </div>
-                  <div id="edHSplitBox" class="hidden flex items-center gap-1">
+                  <div id="edHSplitBox" class="hidden flex items-center gap-2">
                     <label for="edHLeft" class="flex-1 min-w-0 text-center cursor-text">
-                      <span class="block text-[10px] font-medium text-[#5f5e62] leading-none">左高</span>
-                      <input id="edHLeft" type="number" inputmode="decimal" step="any" placeholder="0" class="w-full mt-1 bg-transparent text-center text-[17px] leading-tight font-bold tabular-nums text-[#1c1b1f] placeholder-[#b8b5ad] focus:outline-none" />
+                      <span class="block text-[11px] font-medium text-[#5f5e62] leading-none">左高</span>
+                      <input id="edHLeft" type="number" inputmode="decimal" step="any" placeholder="0" class="w-full mt-1 bg-transparent text-center text-[19px] leading-tight font-bold tabular-nums text-[#1c1b1f] placeholder-[#b8b5ad] focus:outline-none" />
                     </label>
-                    <span class="w-px h-6 bg-black/[0.1] shrink-0"></span>
+                    <span class="w-px h-7 bg-black/[0.08] shrink-0"></span>
                     <label for="edHRight" class="flex-1 min-w-0 text-center cursor-text">
-                      <span class="block text-[10px] font-medium text-[#5f5e62] leading-none">右高</span>
-                      <input id="edHRight" type="number" inputmode="decimal" step="any" placeholder="0" class="w-full mt-1 bg-transparent text-center text-[17px] leading-tight font-bold tabular-nums text-[#1c1b1f] placeholder-[#b8b5ad] focus:outline-none" />
+                      <span class="block text-[11px] font-medium text-[#5f5e62] leading-none">右高</span>
+                      <input id="edHRight" type="number" inputmode="decimal" step="any" placeholder="0" class="w-full mt-1 bg-transparent text-center text-[19px] leading-tight font-bold tabular-nums text-[#1c1b1f] placeholder-[#b8b5ad] focus:outline-none" />
                     </label>
                   </div>
                 </div>
 
-                <div class="self-center w-px h-8 bg-black/[0.08] mx-0.5 shrink-0"></div>
+                <div id="edDimProtrusionSep" class="self-center w-px h-8 bg-black/[0.08] mx-0.5 shrink-0"></div>
 
                 <!-- Protrusion Cell -->
-                <label for="edD" class="w-[26%] max-w-[110px] shrink-0 rounded-[12px] px-2 py-2 text-center cursor-text transition flex flex-col justify-center">
+                <label id="edDCell" for="edD" class="w-[26%] max-w-[110px] shrink-0 rounded-[12px] px-2 py-2 text-center cursor-text transition flex flex-col justify-center">
                   <div class="text-[11px] font-medium text-[#5f5e62]">飘出</div>
                   <input id="edD" type="number" inputmode="decimal" enterkeyhint="done" step="any" placeholder="平面" class="w-full mt-0.5 bg-transparent text-center text-[21px] leading-tight font-bold tabular-nums text-[#1c1b1f] placeholder-[#b8b5ad] focus:outline-none" />
                 </label>
@@ -555,13 +605,13 @@
             </div>
 
             <!-- Single-Window Middle Cross-Rail Control -->
-            <div id="edOverrideControls" class="m3-card rounded-[20px] px-4 py-3 flex items-center justify-between gap-2">
+            <div id="edOverrideControls" class="m3-card rounded-[20px] px-4 py-3 flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 min-w-0">
-                <span class="text-[13px] font-semibold text-[#1c1b1f]">中撑数量</span>
-                <span id="edCrossModeBadge" class="px-2 py-0.5 rounded-[6px] bg-[#eceae4] text-[#5f5e62] text-[10px] font-medium">自动</span>
+                <span class="text-[13px] font-semibold text-[#1c1b1f] whitespace-nowrap shrink-0">中撑数量</span>
+                <span id="edCrossModeBadge" class="px-2 py-0.5 rounded-[6px] bg-[#eceae4] text-[#5f5e62] text-[10px] font-medium whitespace-nowrap">自动</span>
               </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button id="btnEdCrossAuto" type="button" class="hidden h-8 px-3 rounded-[8px] bg-[#dce5e1] text-[#1c2e28] text-[12px] font-semibold cursor-pointer touch-manipulation">自动</button>
+              <div class="flex items-center gap-1.5 shrink-0 ml-auto">
+                <button id="btnEdCrossAuto" type="button" class="hidden h-8 px-3 rounded-[8px] bg-[#dce5e1] text-[#1c2e28] text-[12px] font-semibold whitespace-nowrap cursor-pointer touch-manipulation">自动</button>
                 <div class="inline-flex items-center h-8 rounded-[8px] bg-[#eceae4] p-0.5">
                   <button id="btnEdCrossMinus" type="button" class="w-8 h-7 rounded-[6px] hover:bg-white font-semibold text-[#1c1b1f] cursor-pointer touch-manipulation">-</button>
                   <span id="edCrossCountVal" class="min-w-[40px] text-center text-[12px] font-semibold tabular-nums text-[#1c1b1f]">2 根</span>
@@ -639,112 +689,136 @@
   <!-- ==================== MODAL 2: GLOBAL CRAFT SETTINGS SHEET ==================== -->
   <div id="craftDrawer" class="hidden fixed inset-0 z-50">
     <div id="craftDrawerBackdrop" class="absolute inset-0 bg-black/40 backdrop-blur-[2px]"></div>
-    <div class="m3-sheet-enter absolute inset-x-0 bottom-0 lg:inset-y-0 lg:left-auto lg:right-0 lg:w-full lg:max-w-md bg-[#f5f4f0] rounded-t-[28px] lg:rounded-none shadow-2xl max-h-[88dvh] lg:max-h-none flex flex-col overflow-hidden">
-      <div class="lg:hidden pt-3 pb-1 flex justify-center shrink-0">
+    <div class="m3-sheet-enter absolute inset-x-0 bottom-0 sm:inset-y-0 sm:left-auto sm:right-0 sm:w-full sm:max-w-[420px] bg-[#f5f4f0] rounded-t-[28px] sm:rounded-l-[28px] sm:rounded-r-none shadow-2xl max-h-[88dvh] sm:max-h-none flex flex-col overflow-hidden">
+      <div class="sm:hidden pt-3 pb-1 flex justify-center shrink-0">
         <div class="w-8 h-1 rounded-full bg-[#79747e]/40"></div>
       </div>
-      <div class="px-5 py-3 flex items-center justify-between shrink-0">
+      <div class="px-5 sm:px-6 pt-3.5 pb-3 flex items-center justify-between shrink-0">
         <div class="min-w-0">
-          <h3 class="text-[18px] font-semibold text-[#1c1b1f]">工艺与管材设置</h3>
+          <h3 class="text-[20px] font-semibold tracking-tight text-[#1c1b1f]">工艺与管材设置</h3>
           <p id="globalCraftSummary" class="text-[12px] text-[#5f5e62] truncate mt-0.5">25×38方管 · Φ22圆管</p>
         </div>
-        <button id="btnCloseCraft" type="button" class="w-9 h-9 rounded-full bg-[#eceae4] hover:bg-[#e3e0d8] text-[#5f5e62] text-lg font-medium flex items-center justify-center cursor-pointer shrink-0">×</button>
+        <button id="btnCloseCraft" type="button" aria-label="关闭" class="w-10 h-10 -mr-1.5 rounded-full hover:bg-black/[0.06] active:bg-black/[0.1] text-[#5f5e62] text-xl font-normal flex items-center justify-center cursor-pointer transition shrink-0">×</button>
       </div>
 
-      <div class="app-scroll px-4 sm:px-5 pb-4 overflow-y-auto space-y-4 flex-1">
-        <div class="m3-card rounded-[20px] divide-y divide-black/[0.06]">
-          <div class="px-4 py-3 flex items-center justify-between gap-2">
-            <span class="text-[14px] font-medium text-[#1c1b1f]">穿管方向</span>
-            <div class="inline-flex h-8 rounded-[8px] bg-[#eceae4] p-0.5 text-[12px]">
-              <button id="btnGlobalDirV" type="button" class="px-3 rounded-[6px] bg-white text-[#1c1b1f] font-semibold cursor-pointer touch-manipulation transition">竖管</button>
-              <button id="btnGlobalDirH" type="button" class="px-3 rounded-[6px] text-[#5f5e62] font-medium cursor-pointer touch-manipulation transition">横管</button>
-            </div>
-          </div>
-          <div class="px-4 py-3 flex items-center justify-between gap-2">
-            <span class="text-[14px] font-medium text-[#1c1b1f]">中撑档距上限</span>
-            <div class="inline-flex items-center h-8 rounded-[8px] bg-[#eceae4] p-0.5">
-              <button id="btnGlobalCrossGapMinus" type="button" class="w-8 h-7 rounded-[6px] hover:bg-white font-semibold text-[#1c1b1f] cursor-pointer touch-manipulation">-</button>
-              <span id="globalCrossGapVal" class="min-w-[46px] text-center text-[12px] font-semibold tabular-nums text-[#1c1b1f]">45cm</span>
-              <button id="btnGlobalCrossGapPlus" type="button" class="w-8 h-7 rounded-[6px] hover:bg-white font-semibold text-[#1c1b1f] cursor-pointer touch-manipulation">+</button>
-            </div>
-          </div>
-          <div class="px-4 py-3 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[14px] font-medium text-[#1c1b1f]">圆管净距</span>
-              <div class="relative w-[84px]">
-                <input id="inGlobalGap" type="number" inputmode="decimal" step="0.5" value="9" class="w-full h-8 px-2.5 pr-6 rounded-[8px] bg-[#f5f4f0] text-xs font-semibold tabular-nums text-[#1c1b1f] focus:outline-none focus:bg-white focus:ring-1 focus:ring-[#27272a]" />
-                <span class="u-lbl absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#5f5e62]">cm</span>
+      <div class="app-scroll px-4 sm:px-5 pb-5 overflow-y-auto space-y-4 flex-1">
+        <!-- Section 1: Structure & Spacing -->
+        <div class="space-y-1.5">
+          <div class="text-[12px] font-semibold text-[#5f5e62] px-1">结构与间距</div>
+          <div class="m3-card rounded-[20px]">
+            <div class="px-4 py-3 flex items-center justify-between gap-2">
+              <span class="text-[14px] font-medium text-[#1c1b1f]">穿管方向</span>
+              <div class="inline-flex h-9 rounded-full border border-black/[0.14] overflow-hidden divide-x divide-black/[0.12] text-[12px]">
+                <button id="btnGlobalDirV" type="button" class="px-3.5 bg-[#dce5e1] text-[#1c2e28] font-semibold inline-flex items-center gap-1 cursor-pointer touch-manipulation transition">
+                  <svg id="icoDirV" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+                  <span>竖管</span>
+                </button>
+                <button id="btnGlobalDirH" type="button" class="px-3.5 bg-transparent text-[#5f5e62] hover:bg-black/[0.03] font-medium inline-flex items-center gap-1 cursor-pointer touch-manipulation transition">
+                  <svg id="icoDirH" class="hidden w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+                  <span>横管</span>
+                </button>
               </div>
             </div>
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <button type="button" data-global-gap="85" class="global-gap-chip h-8 px-3 rounded-[8px] border border-black/[0.14] text-[#5f5e62] text-[12px] font-medium cursor-pointer touch-manipulation">8.5</button>
-              <button type="button" data-global-gap="90" class="global-gap-chip h-8 px-3 rounded-[8px] border border-transparent bg-[#dce5e1] text-[#1c2e28] text-[12px] font-semibold cursor-pointer touch-manipulation">9</button>
-              <button type="button" data-global-gap="100" class="global-gap-chip h-8 px-3 rounded-[8px] border border-black/[0.14] text-[#5f5e62] text-[12px] font-medium cursor-pointer touch-manipulation">10</button>
-              <button type="button" data-global-gap="105" class="global-gap-chip h-8 px-3 rounded-[8px] border border-black/[0.14] text-[#5f5e62] text-[12px] font-medium cursor-pointer touch-manipulation">10.5</button>
-              <button type="button" data-global-gap="110" class="global-gap-chip h-8 px-3 rounded-[8px] border border-black/[0.14] text-[#5f5e62] text-[12px] font-medium cursor-pointer touch-manipulation">11</button>
+            <div class="mx-4 h-px bg-black/[0.06]"></div>
+            <div class="px-4 py-3 flex items-center justify-between gap-2">
+              <span class="text-[14px] font-medium text-[#1c1b1f]">中撑档距上限</span>
+              <div class="inline-flex items-center h-9 rounded-full bg-[#eceae4] p-0.5">
+                <button id="btnGlobalCrossGapMinus" type="button" class="w-8 h-8 rounded-full hover:bg-white font-semibold text-[#1c1b1f] cursor-pointer touch-manipulation transition">-</button>
+                <span id="globalCrossGapVal" class="min-w-[48px] text-center text-[13px] font-semibold tabular-nums text-[#1c1b1f]">45cm</span>
+                <button id="btnGlobalCrossGapPlus" type="button" class="w-8 h-8 rounded-full hover:bg-white font-semibold text-[#1c1b1f] cursor-pointer touch-manipulation transition">+</button>
+              </div>
+            </div>
+            <div class="mx-4 h-px bg-black/[0.06]"></div>
+            <div class="px-4 py-3.5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <label for="inGlobalGap" class="text-[14px] font-medium text-[#1c1b1f]">圆管净距</label>
+                <div class="relative w-[96px]">
+                  <input id="inGlobalGap" type="number" inputmode="decimal" step="0.5" value="9" class="w-full h-9 pl-2.5 pr-8 rounded-[10px] bg-[#f5f4f0] text-sm font-semibold tabular-nums text-right text-[#1c1b1f] focus:outline-none focus:bg-white focus:ring-1 focus:ring-[#27272a] transition" />
+                  <span class="u-lbl absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-medium text-[#5f5e62] pointer-events-none">cm</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" data-global-gap="85" class="global-gap-chip h-8 px-3 rounded-[8px] border border-black/[0.14] text-[#5f5e62] text-[12px] font-medium cursor-pointer touch-manipulation transition">8.5</button>
+                <button type="button" data-global-gap="90" class="global-gap-chip h-8 px-3 rounded-[8px] border border-transparent bg-[#dce5e1] text-[#1c2e28] text-[12px] font-semibold cursor-pointer touch-manipulation transition">9</button>
+                <button type="button" data-global-gap="100" class="global-gap-chip h-8 px-3 rounded-[8px] border border-black/[0.14] text-[#5f5e62] text-[12px] font-medium cursor-pointer touch-manipulation transition">10</button>
+                <button type="button" data-global-gap="105" class="global-gap-chip h-8 px-3 rounded-[8px] border border-black/[0.14] text-[#5f5e62] text-[12px] font-medium cursor-pointer touch-manipulation transition">10.5</button>
+                <button type="button" data-global-gap="110" class="global-gap-chip h-8 px-3 rounded-[8px] border border-black/[0.14] text-[#5f5e62] text-[12px] font-medium cursor-pointer touch-manipulation transition">11</button>
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="m3-card rounded-[20px] p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="selFramePipe" class="block text-[11px] font-medium text-[#5f5e62] mb-1">主外框方管</label>
-            <select id="selFramePipe" class="w-full h-10 px-3 rounded-[12px] bg-[#f5f4f0] text-sm font-medium text-[#1c1b1f]">
-              <option value="25" data-label="25×38方管" selected>25×38方管</option>
-              <option value="25" data-label="25×25方管">25×25方管</option>
-              <option value="30" data-label="30×30方管">30×30方管</option>
-              <option value="20" data-label="20×30方管">20×30方管</option>
-            </select>
-          </div>
-          <div>
-            <label for="selCrossPipe" class="block text-[11px] font-medium text-[#5f5e62] mb-1">中撑方管</label>
-            <select id="selCrossPipe" class="w-full h-10 px-3 rounded-[12px] bg-[#f5f4f0] text-sm font-medium text-[#1c1b1f]">
-              <option value="same" selected>与外框同规格</option>
-              <option value="25" data-label="25×38方管">25×38方管</option>
-              <option value="25" data-label="25×25方管">25×25方管</option>
-              <option value="20" data-label="20×20方管">20×20方管</option>
-              <option value="19" data-label="19×19方管">19×19方管</option>
-            </select>
-          </div>
-          <div>
-            <label for="selBarPipe" class="block text-[11px] font-medium text-[#5f5e62] mb-1">穿管圆管</label>
-            <select id="selBarPipe" class="w-full h-10 px-3 rounded-[12px] bg-[#f5f4f0] text-sm font-medium text-[#1c1b1f]">
-              <option value="22" data-label="Φ22圆管" selected>Φ22圆管</option>
-              <option value="19" data-label="Φ19圆管">Φ19圆管</option>
-              <option value="16" data-label="Φ16圆管">Φ16圆管</option>
-              <option value="19" data-label="19×19方管">19×19方管</option>
-            </select>
-          </div>
-          <div>
-            <label for="selBottomPipe" class="block text-[11px] font-medium text-[#5f5e62] mb-1">飘出底面小管</label>
-            <select id="selBottomPipe" class="w-full h-10 px-3 rounded-[12px] bg-[#f5f4f0] text-sm font-medium text-[#1c1b1f]">
-              <option value="15" data-label="15×15小方管" selected>15×15小方管</option>
-              <option value="16" data-label="Φ16小圆管">Φ16小圆管</option>
-              <option value="12" data-label="12×24小方管">12×24小方管</option>
-              <option value="19" data-label="19×19方管">19×19方管</option>
-            </select>
+        <!-- Section 2: Pipe Specifications -->
+        <div class="space-y-1.5">
+          <div class="text-[12px] font-semibold text-[#5f5e62] px-1">管材规格</div>
+          <div class="m3-card rounded-[20px] p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="selFramePipe" class="block text-[11px] font-medium text-[#5f5e62] mb-1">主外框方管</label>
+              <select id="selFramePipe" class="w-full py-2.5 px-3 rounded-[12px] bg-[#f5f4f0] text-sm font-medium text-[#1c1b1f] focus:outline-none focus:bg-white focus:ring-1 focus:ring-[#27272a] cursor-pointer transition">
+                <option value="25" data-label="25×38方管" selected>25×38方管</option>
+                <option value="25" data-label="25×25方管">25×25方管</option>
+                <option value="30" data-label="30×30方管">30×30方管</option>
+                <option value="20" data-label="20×30方管">20×30方管</option>
+              </select>
+            </div>
+            <div>
+              <label for="selCrossPipe" class="block text-[11px] font-medium text-[#5f5e62] mb-1">中撑方管</label>
+              <select id="selCrossPipe" class="w-full py-2.5 px-3 rounded-[12px] bg-[#f5f4f0] text-sm font-medium text-[#1c1b1f] focus:outline-none focus:bg-white focus:ring-1 focus:ring-[#27272a] cursor-pointer transition">
+                <option value="same" selected>与外框同规格</option>
+                <option value="25" data-label="25×38方管">25×38方管</option>
+                <option value="25" data-label="25×25方管">25×25方管</option>
+                <option value="20" data-label="20×20方管">20×20方管</option>
+                <option value="19" data-label="19×19方管">19×19方管</option>
+              </select>
+            </div>
+            <div>
+              <label for="selBarPipe" class="block text-[11px] font-medium text-[#5f5e62] mb-1">穿管圆管</label>
+              <select id="selBarPipe" class="w-full py-2.5 px-3 rounded-[12px] bg-[#f5f4f0] text-sm font-medium text-[#1c1b1f] focus:outline-none focus:bg-white focus:ring-1 focus:ring-[#27272a] cursor-pointer transition">
+                <option value="22" data-label="Φ22圆管" selected>Φ22圆管（孔22.3）</option>
+                <option value="19" data-label="Φ19圆管">Φ19圆管</option>
+                <option value="16" data-label="Φ16圆管">Φ16圆管</option>
+                <option value="19" data-label="19×19方管">19×19方管</option>
+              </select>
+            </div>
+            <div>
+              <label for="selBottomPipe" class="block text-[11px] font-medium text-[#5f5e62] mb-1">飘出底面小管</label>
+              <select id="selBottomPipe" class="w-full py-2.5 px-3 rounded-[12px] bg-[#f5f4f0] text-sm font-medium text-[#1c1b1f] focus:outline-none focus:bg-white focus:ring-1 focus:ring-[#27272a] cursor-pointer transition">
+                <option value="15" data-label="15×15小方管" selected>15×15小方管</option>
+                <option value="16" data-label="Φ16小圆管">Φ16小圆管</option>
+                <option value="12" data-label="12×24小方管">12×24小方管</option>
+                <option value="19" data-label="19×19方管">19×19方管</option>
+              </select>
+            </div>
           </div>
         </div>
 
-        <div class="m3-card rounded-[20px] divide-y divide-black/[0.06]">
-          <div class="px-4 py-3 flex items-center justify-between gap-3">
-            <label for="inKerf" class="text-[14px] font-medium text-[#1c1b1f]">锯缝损耗 (mm)</label>
-            <input id="inKerf" type="number" inputmode="decimal" min="0" max="10" step="0.5" value="2" class="w-20 h-9 px-2.5 rounded-[10px] bg-[#f5f4f0] text-sm font-semibold tabular-nums text-[#1c1b1f] text-right focus:outline-none focus:bg-white focus:ring-1 focus:ring-[#27272a]" />
-          </div>
-          <div class="px-4 py-3 space-y-2 text-[12px]">
-            <div id="punchRuleText" class="text-[#5f5e62] leading-relaxed">
-              竖装冲孔：上框 + 中撑 = <strong>通孔</strong>，下框 = <strong>单孔</strong>，左右框 = <strong>光管</strong>
+        <!-- Section 3: Cutting & Punching -->
+        <div class="space-y-1.5">
+          <div class="text-[12px] font-semibold text-[#5f5e62] px-1">下料与冲孔</div>
+          <div class="m3-card rounded-[20px]">
+            <div class="px-4 py-3 flex items-center justify-between gap-3">
+              <label for="inKerf" class="text-[14px] font-medium text-[#1c1b1f]">锯缝损耗</label>
+              <div class="relative w-[96px]">
+                <input id="inKerf" type="number" inputmode="decimal" min="0" max="10" step="0.5" value="2" class="w-full h-9 pl-2.5 pr-9 rounded-[10px] bg-[#f5f4f0] text-sm font-semibold tabular-nums text-right text-[#1c1b1f] focus:outline-none focus:bg-white focus:ring-1 focus:ring-[#27272a] transition" />
+                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-medium text-[#5f5e62] pointer-events-none">mm</span>
+              </div>
             </div>
-            <label class="flex items-center justify-between gap-3 text-[#1c1b1f] font-medium cursor-pointer pt-1 touch-manipulation">
-              <span id="entrySingleLabel" class="leading-snug">上框/左框改用单孔（单孔管余料多时勾选，可少送整管）</span>
-              <input id="chkEntrySingle" type="checkbox" class="m3-switch" />
-            </label>
+            <div class="mx-4 h-px bg-black/[0.06]"></div>
+            <div class="px-4 py-3.5">
+              <label class="flex items-center justify-between gap-3 cursor-pointer touch-manipulation">
+                <div class="min-w-0 space-y-0.5">
+                  <div id="entrySingleLabel" class="text-[14px] font-medium text-[#1c1b1f] leading-snug">上框改用单孔</div>
+                  <div class="text-[12px] text-[#5f5e62] leading-snug">单孔管余料多时勾选，可少送整管</div>
+                </div>
+                <input id="chkEntrySingle" type="checkbox" checked class="m3-switch" />
+              </label>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="p-4 bg-[#f5f4f0] border-t border-black/[0.06] shrink-0 safe-bottom">
-        <button id="btnDoneCraft" type="button" class="w-full h-10 rounded-full bg-[#27272a] hover:bg-[#1c1b1f] active:opacity-85 text-[#faf9f6] text-[13px] font-semibold cursor-pointer touch-manipulation">完成</button>
+      <div class="px-5 py-3.5 bg-[#f5f4f0] border-t border-black/[0.06] shrink-0 safe-bottom">
+        <button id="btnDoneCraft" type="button" class="w-full h-11 rounded-full bg-[#27272a] hover:bg-[#1c1b1f] active:opacity-85 text-[#faf9f6] text-[14px] font-semibold cursor-pointer touch-manipulation transition">完成</button>
       </div>
     </div>
   </div>
@@ -754,7 +828,8 @@
   <!-- ==================== MODAL 3: VISUAL BATCH ADD WINDOWS ==================== -->
   <div id="batchAddModal" class="hidden fixed inset-0 z-50">
     <div id="batchAddBackdrop" class="absolute inset-0 bg-black/40 backdrop-blur-[2px]"></div>
-    <div class="m3-sheet-enter absolute inset-x-0 bottom-0 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-2xl bg-[#f5f4f0] rounded-t-[28px] sm:rounded-[28px] shadow-2xl max-h-[90dvh] flex flex-col overflow-hidden">
+    <div class="relative z-10 w-full h-full flex items-end sm:items-center justify-center sm:p-4 pointer-events-none">
+    <div class="m3-sheet-enter pointer-events-auto w-full sm:max-w-2xl bg-[#f5f4f0] rounded-t-[28px] sm:rounded-[28px] shadow-2xl max-h-[90dvh] flex flex-col overflow-hidden">
       <div class="sm:hidden pt-3 pb-1 flex justify-center shrink-0">
         <div class="w-8 h-1 rounded-full bg-[#79747e]/40"></div>
       </div>
@@ -763,9 +838,9 @@
         <div class="flex items-center gap-2 min-w-0">
           <h3 class="text-[16px] sm:text-[18px] font-semibold text-[#1c1b1f] shrink-0">批量添加</h3>
           <div class="inline-flex h-8 rounded-[8px] bg-[#eceae4] p-0.5 text-[12px]">
-            <button id="btnBatchModeSide" type="button" class="px-3 rounded-[6px] bg-white text-[#1c1b1f] font-semibold cursor-pointer touch-manipulation">按立面</button>
-            <button id="btnBatchModeFloor" type="button" class="px-3 rounded-[6px] text-[#5f5e62] font-medium cursor-pointer touch-manipulation">按楼层</button>
-            <button id="btnBatchModeText" type="button" class="px-3 rounded-[6px] text-[#5f5e62] font-medium cursor-pointer touch-manipulation">文本快贴</button>
+            <button id="btnBatchModeSide" type="button" class="px-2.5 sm:px-3 rounded-[6px] bg-white text-[#1c1b1f] font-semibold whitespace-nowrap cursor-pointer touch-manipulation">按立面</button>
+            <button id="btnBatchModeFloor" type="button" class="px-2.5 sm:px-3 rounded-[6px] text-[#5f5e62] font-medium whitespace-nowrap cursor-pointer touch-manipulation">按楼层</button>
+            <button id="btnBatchModeText" type="button" class="px-2.5 sm:px-3 rounded-[6px] text-[#5f5e62] font-medium whitespace-nowrap cursor-pointer touch-manipulation">文本快贴</button>
           </div>
         </div>
         <button id="btnCloseBatchAdd" type="button" class="w-9 h-9 rounded-full bg-[#eceae4] hover:bg-[#e3e0d8] text-[#5f5e62] text-lg font-medium flex items-center justify-center cursor-pointer shrink-0">×</button>
@@ -832,10 +907,11 @@
         </div>
       </div>
     </div>
+    </div>
   </div>
 
   <!-- Toast (M3 Snackbar) -->
-  <div id="toast" class="hidden fixed bottom-24 lg:bottom-7 inset-x-4 lg:inset-x-auto lg:left-1/2 lg:-translate-x-1/2 mx-auto w-fit max-w-[calc(100vw-2rem)] z-50 bg-[#27272a] text-[#faf9f6] px-4 py-2.5 rounded-[12px] shadow-lg text-[13px] font-medium text-center leading-snug"></div>
+  <div id="toast" class="hidden fixed bottom-24 lg:bottom-7 inset-x-4 mx-auto w-fit max-w-[calc(100vw-2rem)] z-50 bg-[#27272a] text-[#faf9f6] px-4 py-2.5 rounded-[12px] shadow-lg text-[13px] font-medium text-center leading-snug"></div>
 
   <script>
     (function () {
@@ -854,7 +930,7 @@
       function defaultCraft() {
         return {
           direction: 'vertical',
-          entrySingle: false,
+          entrySingle: true,
           clearGap: 90,
           crossMode: 'auto',      // 'auto' (by max bay spacing) | 'fixed'
           crossMaxGap: 450,       // mm (default 45 cm max clear bay spacing)
@@ -895,6 +971,7 @@
         cuttingSub: 'plan',         // 'plan' | 'bom'
         galleryView: 'side',        // 'side' (按面) | 'floor' (按楼层) | 'size' (按大小)
         galleryFilter: 'all',       // 'all' or specific side / floor label
+        cuttingSides: [],           // [] = all sides; or array of selected side labels for batch cutting
         hideDoneSticks: false,
         allBucketsExpanded: false,
         unsaved: false,
@@ -1150,15 +1227,28 @@
       }
 
       // ==================== CORE WORKSHOP GEOMETRY & 6M PACKING ENGINE (PER SPEC.MD) ====================
+      // Real-world workshop punching die diameter: Φ22 round tube punches at 22.3 mm actual hole diameter
+      function getPunchHoleDia(barWidth, barLabel) {
+        const w = Math.max(6, Number(barWidth) || 22);
+        const label = String(barLabel || '');
+        if (Math.abs(w - 22) < 0.01 && (!label || label.includes('圆管'))) {
+          return 22.3;
+        }
+        return w;
+      }
+
       function calcFixedPitch(innerSpan, barD, clearGap, offset) {
         const safeGap = Math.max(20, clearGap);
         const safeD = Math.max(6, barD);
         const pitch = safeGap + safeD;
+        // Real-world workshop rule: 45° miter corner may slice away the outer corner hole,
+        // and leaving up to 2/5 (40%) of a corner hole at the inner corner (synced on outer frame & middle cross-rails) is acceptable to save bars.
+        const maxSideGap = safeGap + 0.4 * safeD;
 
         if (innerSpan <= safeGap || innerSpan < safeD) {
-          return { count: 0, autoCount: 0, maxCount: 0, appliedOffset: 0, pitch, clearGap: safeGap, sideGap: Math.max(0, innerSpan), status: 'ok' };
+          return { count: 0, autoCount: 0, maxCount: 0, appliedOffset: 0, pitch, clearGap: safeGap, sideGap: Math.max(0, innerSpan), cornerHoleMm: 0, cornerHoleFrac: 0, status: 'ok' };
         }
-        let autoN = Math.ceil((innerSpan - safeD - 2 * safeGap) / pitch) + 1;
+        let autoN = Math.ceil((innerSpan - safeD - 2 * maxSideGap) / pitch) + 1;
         if (autoN < 1) autoN = 1;
 
         const maxN = Math.max(1, Math.floor((innerSpan - safeD) / pitch) + 1);
@@ -1169,75 +1259,303 @@
 
         const spanOccupied = (n - 1) * pitch + safeD;
         const sideGap = (innerSpan - spanOccupied) / 2;
+        const cornerHoleMm = Math.max(0, sideGap - safeGap);
+        const cornerHoleFrac = cornerHoleMm / safeD;
 
         let status = 'ok';
-        if (sideGap > safeGap + 0.5) status = 'wide';
+        if (sideGap > maxSideGap + 0.5) status = 'wide';
         else if (sideGap < 45) status = 'narrow';
 
-        return { count: n, autoCount: autoN, maxCount: maxN, appliedOffset: n - autoN, pitch, clearGap: safeGap, sideGap, status };
+        return { count: n, autoCount: autoN, maxCount: maxN, appliedOffset: n - autoN, pitch, clearGap: safeGap, sideGap, cornerHoleMm, cornerHoleFrac, status };
       }
 
-      // 1D 6m Bin Packing (Largest-Window / Longest-Piece First; Leftover Short Tails Automatically Fill Small Windows)
-      function pack6m(pieces, stockLen, kerf) {
+      // 1D 6m Bin Packing Optimizer (Multi-Strategy: Best-Fill 6m Subset Search for Plain Pipes; Phase-Complementary Packing for Punched Pipes)
+      function pack6m(pieces, stockLen, kerf, opts) {
         const safeStock = Math.max(1000, stockLen || 6000);
         const safeKerf = Math.max(0, kerf || 0);
-        const items = [];
+        const holeAligned = !!(opts && opts.holeAligned);
+        const rawItems = [];
         pieces.forEach((p) => {
           const totalQ = Math.max(0, Math.round(p.qty));
           for (let i = 0; i < totalQ; i++) {
             if (p.len > 0) {
-              items.push({
+              rawItems.push({
                 len: Math.round(p.len),
                 tag: p.tag,
                 winName: p.winName || '',
                 partName: p.partName || p.tag || '',
-                winArea: p.winArea || 0
+                winArea: p.winArea || 0,
+                punch: p.punch ? { ...p.punch } : null
               });
             }
           }
         });
-        // Primary: longest cut first (optimal yield & big windows first); Secondary: largest window area first
-        items.sort((a, b) => (b.len - a.len) || (b.winArea - a.winArea));
 
-        const bins = [];
-        const placeItem = (item) => {
-          for (let i = 0; i < bins.length; i++) {
-            const need = item.len + (bins[i].cuts.length > 0 ? safeKerf : 0);
-            if (bins[i].used + need <= safeStock) {
-              bins[i].cuts.push(item);
-              bins[i].used += need;
-              bins[i].maxWinArea = Math.max(bins[i].maxWinArea, item.winArea || 0);
-              return;
-            }
-          }
-          bins.push({ used: item.len, maxWinArea: item.winArea || 0, cuts: [item] });
-        };
-
-        items.forEach((item) => {
+        // Pre-split any oversized (> 6m) pieces
+        const forcedBins = [];
+        const items = [];
+        rawItems.forEach((item) => {
           if (item.len > safeStock) {
             let rem = item.len;
             while (rem > safeStock) {
-              bins.push({ used: safeStock, maxWinArea: item.winArea || 0, cuts: [{ ...item, len: safeStock, tag: item.tag + '(拼接)', partName: item.partName + '(拼接)' }] });
+              forcedBins.push({ used: safeStock, maxWinArea: item.winArea || 0, cuts: [{ ...item, len: safeStock, tag: item.tag + '(拼接)', partName: item.partName + '(拼接)', punch: null }], trimWasteTotal: 0, skippedHolesTotal: 0 });
               rem -= safeStock;
             }
-            if (rem > 0) placeItem({ ...item, len: rem, tag: item.tag + '(余)', partName: item.partName + '(余)' });
+            if (rem > 0) items.push({ ...item, len: rem, tag: item.tag + '(余)', partName: item.partName + '(余)', punch: null });
           } else {
-            placeItem(item);
+            items.push(item);
           }
         });
 
-        // Sort bins so largest windows' sticks come first; inside each stick, longest cuts come first (tail = small windows)
+        items.sort((a, b) => (b.len - a.len) || (b.winArea - a.winArea));
+        const useHoleGrid = holeAligned && items.some((x) => x.punch && x.punch.pitch > 0);
+
+        const evalPunchedPlacement = (bin, item) => {
+          const pc = item.punch;
+          const pitch = pc && pc.pitch > 0 ? pc.pitch : (bin.pitch || 112.3);
+          if (bin.cuts.length > 0 && bin.pitch && Math.abs(bin.pitch - pitch) > 0.6) return null;
+          const x0 = bin.cuts.length > 0 ? bin.x0 : pitch / 2;
+          const minStart = bin.cuts.length > 0 ? (bin.used + safeKerf) : 0;
+          const kMin = bin.cuts.length > 0 ? bin.nextHoleIdx : 0;
+
+          if (!pc || pc.holes <= 0) {
+            const startPos = minStart;
+            const endPos = startPos + item.len;
+            if (endPos > safeStock + 0.5) return null;
+            return { pitch, x0, startPos, endPos, nextHoleIdx: kMin, trimWaste: 0, skippedHoles: 0 };
+          }
+
+          const cEnd = pc.centerMargin;
+          const kNeed = Math.ceil((minStart + cEnd - x0 - 1e-6) / pitch);
+          const k = Math.max(kMin, kNeed);
+          const startPos = x0 + k * pitch - cEnd;
+          const endPos = startPos + item.len;
+          if (endPos > safeStock + 0.5) return null;
+          const trimWaste = Math.max(0, Math.round(startPos - minStart));
+          const skippedHoles = Math.max(0, k - kMin);
+          return { pitch, x0, startPos, endPos, nextHoleIdx: k + pc.holes, trimWaste, skippedHoles };
+        };
+
+        const appendPunched = (bin, item, plan) => {
+          bin.pitch = plan.pitch;
+          bin.x0 = plan.x0;
+          bin.used = Math.round(plan.endPos);
+          bin.nextHoleIdx = plan.nextHoleIdx;
+          bin.trimWasteTotal = (bin.trimWasteTotal || 0) + plan.trimWaste;
+          bin.skippedHolesTotal = (bin.skippedHolesTotal || 0) + plan.skippedHoles;
+          bin.maxWinArea = Math.max(bin.maxWinArea || 0, item.winArea || 0);
+          bin.cuts.push({
+            ...item,
+            startPos: Math.round(plan.startPos),
+            endPos: Math.round(plan.endPos),
+            trimWaste: plan.trimWaste,
+            skippedHoles: plan.skippedHoles
+          });
+        };
+
+        const scoreBins = (candBins) => {
+          const sticks = candBins.length;
+          const trim = candBins.reduce((s, b) => s + (b.trimWasteTotal || 0), 0);
+          const maxTail = candBins.length ? Math.max(...candBins.map((b) => Math.max(0, safeStock - b.used))) : 0;
+          return { sticks, trim, maxTail };
+        };
+
+        const isBetterPack = (a, b) => {
+          if (!b) return true;
+          const sa = scoreBins(a);
+          const sb = scoreBins(b);
+          if (sa.sticks !== sb.sticks) return sa.sticks < sb.sticks;
+          if (useHoleGrid && sa.trim !== sb.trim) return sa.trim < sb.trim;
+          return sa.maxTail > sb.maxTail;
+        };
+
+        let bestBins = null;
+
+        if (useHoleGrid) {
+          // Strategy 1: Longest-First Phase-Aware Best-Fit
+          const runPunchedFFD = () => {
+            const bList = [];
+            items.forEach((item) => {
+              let bestIdx = -1, bestPlan = null;
+              for (let i = 0; i < bList.length; i++) {
+                const plan = evalPunchedPlacement(bList[i], item);
+                if (!plan) continue;
+                if (
+                  !bestPlan ||
+                  plan.skippedHoles < bestPlan.skippedHoles ||
+                  (plan.skippedHoles === bestPlan.skippedHoles && plan.trimWaste < bestPlan.trimWaste) ||
+                  (plan.skippedHoles === bestPlan.skippedHoles && plan.trimWaste === bestPlan.trimWaste && plan.endPos > bestPlan.endPos)
+                ) {
+                  bestIdx = i;
+                  bestPlan = plan;
+                }
+              }
+              if (bestIdx >= 0 && bestPlan) {
+                appendPunched(bList[bestIdx], item, bestPlan);
+              } else {
+                const pPitch = item.punch ? item.punch.pitch : 112.3;
+                const fresh = { used: 0, maxWinArea: item.winArea || 0, cuts: [], pitch: pPitch, holeDia: item.punch ? item.punch.holeDia : 22.3, x0: pPitch / 2, nextHoleIdx: 0, trimWasteTotal: 0, skippedHolesTotal: 0 };
+                const plan = evalPunchedPlacement(fresh, item) || { pitch: pPitch, x0: pPitch / 2, startPos: 0, endPos: item.len, nextHoleIdx: item.punch ? item.punch.holes : 0, trimWaste: 0, skippedHoles: 0 };
+                appendPunched(fresh, item, plan);
+                bList.push(fresh);
+              }
+            });
+            return bList;
+          };
+
+          // Strategy 2 & 3: Stick-by-Stick Phase-Complementary Packing (prefer 0-skip complementary next piece)
+          const runPunchedComplementary = (leadWithSmallTrim) => {
+            const pool = items.slice();
+            const bList = [];
+            while (pool.length > 0) {
+              let firstIdx = 0;
+              if (leadWithSmallTrim) {
+                let bestLeadScore = Infinity;
+                for (let i = 0; i < pool.length; i++) {
+                  const it = pool[i];
+                  const pPitch = it.punch ? it.punch.pitch : 112.3;
+                  const probe = { used: 0, cuts: [], pitch: pPitch, x0: pPitch / 2, nextHoleIdx: 0 };
+                  const pl = evalPunchedPlacement(probe, it);
+                  if (!pl) continue;
+                  const sc = pl.skippedHoles * 10000 + pl.trimWaste * 10 - it.len * 0.01;
+                  if (sc < bestLeadScore) { bestLeadScore = sc; firstIdx = i; }
+                }
+              }
+              const first = pool.splice(firstIdx, 1)[0];
+              const pPitch = first.punch ? first.punch.pitch : 112.3;
+              const bin = { used: 0, maxWinArea: first.winArea || 0, cuts: [], pitch: pPitch, holeDia: first.punch ? first.punch.holeDia : 22.3, x0: pPitch / 2, nextHoleIdx: 0, trimWasteTotal: 0, skippedHolesTotal: 0 };
+              const fPlan = evalPunchedPlacement(bin, first) || { pitch: pPitch, x0: pPitch / 2, startPos: 0, endPos: first.len, nextHoleIdx: first.punch ? first.punch.holes : 0, trimWaste: 0, skippedHoles: 0 };
+              appendPunched(bin, first, fPlan);
+
+              while (pool.length > 0) {
+                let pickIdx = -1, pickPlan = null, pickScore = -Infinity;
+                for (let i = 0; i < pool.length; i++) {
+                  const pl = evalPunchedPlacement(bin, pool[i]);
+                  if (!pl) continue;
+                  // Maximize piece length while strongly rewarding 0 skipped holes & minimal trim waste
+                  const sc = pool[i].len - pl.skippedHoles * 180 - pl.trimWaste * 2.2;
+                  if (sc > pickScore) { pickScore = sc; pickIdx = i; pickPlan = pl; }
+                }
+                if (pickIdx < 0) break;
+                const chosen = pool.splice(pickIdx, 1)[0];
+                appendPunched(bin, chosen, pickPlan);
+              }
+              bList.push(bin);
+            }
+            return bList;
+          };
+
+          const cands = [runPunchedFFD(), runPunchedComplementary(false), runPunchedComplementary(true)];
+          cands.forEach((c) => { if (isBetterPack(c, bestBins)) bestBins = c; });
+        } else {
+          // Strategy 1: Standard FFD (Longest-First)
+          const runPlainFFD = () => {
+            const bList = [];
+            items.forEach((item) => {
+              let placed = false;
+              for (let i = 0; i < bList.length; i++) {
+                const need = item.len + (bList[i].cuts.length > 0 ? safeKerf : 0);
+                if (bList[i].used + need <= safeStock) {
+                  bList[i].cuts.push(item);
+                  bList[i].used += need;
+                  bList[i].maxWinArea = Math.max(bList[i].maxWinArea, item.winArea || 0);
+                  placed = true;
+                  break;
+                }
+              }
+              if (!placed) bList.push({ used: item.len, maxWinArea: item.winArea || 0, cuts: [item] });
+            });
+            return bList;
+          };
+
+          // Strategy 2: Best-Fill-Per-Stick (exact bounded subset-fill to pack each 6m stick as close to 6000mm as possible)
+          const runPlainBestFill = () => {
+            const pool = items.slice();
+            const bList = [];
+            while (pool.length > 0) {
+              const anchor = pool.shift();
+              const cap = safeStock - anchor.len;
+              let bestUsed = 0;
+              let bestIndices = [];
+
+              // Group remaining pool by unique length for super-fast branch-and-bound
+              const byLen = [];
+              const lenMap = new Map();
+              for (let i = 0; i < pool.length; i++) {
+                const l = pool[i].len;
+                if (l + safeKerf > cap) continue;
+                if (!lenMap.has(l)) {
+                  const grp = { len: l, idxs: [] };
+                  lenMap.set(l, grp);
+                  byLen.push(grp);
+                }
+                lenMap.get(l).idxs.push(i);
+              }
+
+              let nodes = 0;
+              const dfs = (gIdx, remCap, chosen) => {
+                if (nodes++ > 400 || bestUsed >= cap - 2) return;
+                const curUsed = cap - remCap;
+                if (curUsed > bestUsed) {
+                  bestUsed = curUsed;
+                  bestIndices = chosen.slice();
+                }
+                if (gIdx >= byLen.length) return;
+                const g = byLen[gIdx];
+                const step = g.len + safeKerf;
+                const maxTake = Math.min(g.idxs.length, Math.floor(remCap / step));
+                for (let t = maxTake; t >= 0; t--) {
+                  for (let k = 0; k < t; k++) chosen.push(g.idxs[k]);
+                  dfs(gIdx + 1, remCap - t * step, chosen);
+                  chosen.length -= t;
+                  if (bestUsed >= cap - 2 || nodes > 400) return;
+                }
+              };
+              dfs(0, cap, []);
+
+              const chosenSet = new Set(bestIndices);
+              const binCuts = [anchor];
+              let binUsed = anchor.len;
+              let binArea = anchor.winArea || 0;
+              bestIndices.forEach((idx) => {
+                const it = pool[idx];
+                binCuts.push(it);
+                binUsed += it.len + safeKerf;
+                binArea = Math.max(binArea, it.winArea || 0);
+              });
+              // Remove chosen items from pool
+              for (let i = pool.length - 1; i >= 0; i--) {
+                if (chosenSet.has(i)) pool.splice(i, 1);
+              }
+              bList.push({ used: binUsed, maxWinArea: binArea, cuts: binCuts });
+            }
+            return bList;
+          };
+
+          const cands = [runPlainFFD(), runPlainBestFill()];
+          cands.forEach((c) => { if (isBetterPack(c, bestBins)) bestBins = c; });
+        }
+
+        const bins = [...forcedBins, ...(bestBins || [])];
+
+        // For non-punched pipes, sort cuts inside each stick longest-first; for punched pipes, preserve exact hole-aligned cut order
         bins.forEach((b) => {
-          b.cuts.sort((a, b2) => (b2.len - a.len) || (b2.winArea - a.winArea));
-          b.maxLen = b.cuts.length ? b.cuts[0].len : 0;
+          if (!useHoleGrid) {
+            b.cuts.sort((a, b2) => (b2.len - a.len) || (b2.winArea - a.winArea));
+          }
+          b.maxLen = b.cuts.length ? Math.max(...b.cuts.map((c) => c.len)) : 0;
         });
         bins.sort((a, b) => (b.maxWinArea - a.maxWinArea) || (b.maxLen - a.maxLen));
 
-        const totalNetLen = items.reduce((s, x) => s + x.len, 0);
+        const totalNetLen = rawItems.reduce((s, x) => s + x.len, 0);
         const totalStockLen = bins.length * safeStock;
         const util = totalStockLen > 0 ? (totalNetLen / totalStockLen) * 100 : 0;
         const totalWaste = Math.max(0, totalStockLen - totalNetLen);
-        return { sticks: bins.length, bins, totalNetLen, totalStockLen, util, totalWaste };
+        const totalTrimWaste = useHoleGrid ? bins.reduce((s, b) => s + (b.trimWasteTotal || 0), 0) : 0;
+        const totalSkippedHoles = useHoleGrid ? bins.reduce((s, b) => s + (b.skippedHolesTotal || 0), 0) : 0;
+        const primaryPitch = useHoleGrid && bins.length ? bins[0].pitch : 0;
+        const primaryClearGap = useHoleGrid && bins.length ? Math.max(0, Math.round((bins[0].pitch - (bins[0].holeDia || 22.3)) * 10) / 10) : 0;
+        return { sticks: bins.length, bins, totalNetLen, totalStockLen, util, totalWaste, holeAligned: useHoleGrid, pitch: primaryPitch, clearGap: primaryClearGap, totalTrimWaste, totalSkippedHoles };
       }
 
       function getWinSides(cfg) {
@@ -1272,6 +1590,7 @@
         const fw = Math.max(10, Number(cfg.frameWidth) || 25);
         const cw = cfg.crossSameAsFrame ? fw : Math.max(10, Number(cfg.crossWidth) || fw);
         const bw = Math.max(6, Number(cfg.barWidth) || 19);
+        const punchDia = getPunchHoleDia(bw, cfg.barLabel);
         const botW = Math.max(6, Number(cfg.bottomWidth) || 15);
         const deduct = 10; // Fixed 1 cm deduction for round bars & bottom tubes
         const qty = Math.max(1, Number(cfg.qty) || 1);
@@ -1344,7 +1663,33 @@
 
         const winDispName = (cfg.winName || '').trim() || formatWinSpatialLabel(cfg);
         const pieces = [];
-        const addPiece = (part, bucketInfo, len, qtyPerWin, tag) => {
+        const makePunch = (len, holes, pitch, holeDia, isOuterFrame) => {
+          const safeLen = Math.max(0, Number(len) || 0);
+          const safePitch = Math.max(10, Number(pitch) || 112.3);
+          const safeDia = Math.max(4, Number(holeDia) || 22.3);
+          let n = Math.max(0, Math.round(Number(holes) || 0));
+          while (n > 1 && (n - 1) * safePitch + safeDia > safeLen - 2) n--;
+          if (n <= 0) return null;
+          const centerMargin = (safeLen - (n - 1) * safePitch) / 2;
+          const edgeMargin = Math.max(0, centerMargin - safeDia / 2);
+          const clearGap = Math.max(0, safePitch - safeDia);
+          const innerEdge = isOuterFrame ? Math.max(0, edgeMargin - fw) : edgeMargin;
+          const residualHoleMm = Math.max(0, innerEdge - clearGap);
+          const residualHoleFrac = residualHoleMm / safeDia;
+          const miterCutsCornerHole = !!isOuterFrame && edgeMargin > clearGap + 0.5 && residualHoleMm <= 0.5;
+          return {
+            pitch: Math.round(safePitch * 10) / 10,
+            holeDia: safeDia,
+            holes: n,
+            centerMargin: Math.round(centerMargin * 10) / 10,
+            edgeMargin: Math.round(edgeMargin * 10) / 10,
+            residualHoleMm: Math.round(residualHoleMm * 10) / 10,
+            residualHoleFrac: Math.round(residualHoleFrac * 100) / 100,
+            miterCutsCornerHole
+          };
+        };
+
+        const addPiece = (part, bucketInfo, len, qtyPerWin, tag, punchInfo) => {
           if (len <= 0 || qtyPerWin <= 0) return;
           pieces.push({
             part,
@@ -1355,22 +1700,47 @@
             qtyPerWin,
             tag,
             winName: winDispName,
-            winArea: area
+            winArea: area,
+            punch: punchInfo || null
           });
         };
 
-        const addGroupedLens = (part, bucketInfo, lens, tag) => {
+        const addGroupedLens = (part, bucketInfo, lens, tag, punchFn) => {
           const map = new Map();
           lens.forEach((l) => {
             const rl = Math.round(l);
             if (rl > 0) map.set(rl, (map.get(rl) || 0) + 1);
           });
-          map.forEach((cnt, rl) => addPiece(part, bucketInfo, rl, cnt, tag));
+          map.forEach((cnt, rl) => addPiece(part, bucketInfo, rl, cnt, tag, punchFn ? punchFn(rl) : null));
         };
 
+        const offsetToUse = (opts && opts.dir && opts.dir !== cfg.direction) ? 0 : (cfg.barOffset || 0);
+        const frontDist = dir === 'vertical'
+          ? calcFixedPitch(wIn, punchDia, cfg.clearGap, offsetToUse)
+          : calcFixedPitch(hIn, punchDia, cfg.clearGap, offsetToUse);
+        let sideDist = (D > 0 && dIn > 0)
+          ? (dir === 'vertical' ? calcFixedPitch(dIn, punchDia, cfg.clearGap, 0) : frontDist)
+          : null;
+        let bottomDist = null;
+        if (D > 0 && dIn > 0) {
+          const maxBotCount = Math.max(0, Math.floor((dIn - 10) / Math.max(10, botW + 10)));
+          const autoBotCount = Math.min(maxBotCount, Math.max(1, Math.round((dIn - 60) / (60 + botW))));
+          const hasExplicitBot = cfg.bottomCount !== undefined && cfg.bottomCount !== null && Number.isFinite(Number(cfg.bottomCount));
+          const botCount = hasExplicitBot ? Math.max(0, Math.min(maxBotCount, Math.round(Number(cfg.bottomCount)))) : autoBotCount;
+          const actualBotGap = botCount > 0 ? Math.max(0, (dIn - botCount * botW) / (botCount + 1)) : dIn;
+          bottomDist = {
+            count: botCount,
+            autoCount: autoBotCount,
+            maxCount: maxBotCount,
+            clearGap: actualBotGap,
+            sideGap: actualBotGap,
+            pitch: actualBotGap + botW
+          };
+        }
+
         if (dir === 'vertical') {
-          addPiece('上框', sqBucket(fBase, entryPunchType), wTop, 1, '正上框');
-          addPiece('下框', sqBucket(fBase, 'single'), wBot, 1, '正下框');
+          addPiece('上框', sqBucket(fBase, entryPunchType), wTop, 1, '正上框', makePunch(wTop, frontDist.count, frontDist.pitch, punchDia, true));
+          addPiece('下框', sqBucket(fBase, 'single'), wBot, 1, '正下框', makePunch(wBot, frontDist.count, frontDist.pitch, punchDia, true));
           if (hasUnequalH) {
             addPiece('左立柱', sqBucket(fBase, 'plain'), hLeft, 1, '正左柱');
             addPiece('右立柱', sqBucket(fBase, 'plain'), hRight, 1, '正右柱');
@@ -1387,9 +1757,9 @@
                   const t = c / (fullCross + 1);
                   cLens.push(Math.max(0, wTop + (wBot - wTop) * t - 2 * fw));
                 }
-                addGroupedLens('中撑', sqBucket(cBase, 'through'), cLens, '正中撑');
+                addGroupedLens('中撑', sqBucket(cBase, 'through'), cLens, '正中撑', (rl) => makePunch(rl, frontDist.count, frontDist.pitch, punchDia));
               } else {
-                addPiece('中撑', sqBucket(cBase, 'through'), wIn, fullCross, '正中撑');
+                addPiece('中撑', sqBucket(cBase, 'through'), wIn, fullCross, '正中撑', makePunch(wIn, frontDist.count, frontDist.pitch, punchDia));
               }
             }
           }
@@ -1407,16 +1777,17 @@
               addPiece('背框立柱', sqBucket(fBase, 'plain'), H, 2, '背立柱');
             }
             if (dIn > 0) {
-              addPiece('侧上挑杆', sqBucket(fBase, entryPunchType), dIn, 2, '侧上挑');
-              addPiece('侧下挑杆', sqBucket(fBase, 'single'), dIn, 2, '侧下挑');
+              const sideP = sideDist ? makePunch(dIn, sideDist.count, sideDist.pitch, punchDia) : null;
+              addPiece('侧上挑杆', sqBucket(fBase, entryPunchType), dIn, 2, '侧上挑', sideP);
+              addPiece('侧下挑杆', sqBucket(fBase, 'single'), dIn, 2, '侧下挑', sideP);
               if (crossCount > 0) {
-                addPiece('侧中撑', sqBucket(cBase, 'through'), dIn, crossCount * 2, '侧中撑');
+                addPiece('侧中撑', sqBucket(cBase, 'through'), dIn, crossCount * 2, '侧中撑', sideP);
               }
             }
           }
         } else {
-          addPiece('左立柱', sqBucket(fBase, entryPunchType), hLeft, 1, '正左框');
-          addPiece('右立柱', sqBucket(fBase, 'single'), hRight, 1, '正右框');
+          addPiece('左立柱', sqBucket(fBase, entryPunchType), hLeft, 1, '正左框', makePunch(hLeft, frontDist.count, frontDist.pitch, punchDia, true));
+          addPiece('右立柱', sqBucket(fBase, 'single'), hRight, 1, '正右框', makePunch(hRight, frontDist.count, frontDist.pitch, punchDia, true));
           if (hasUnequalW) {
             addPiece('上框', sqBucket(fBase, 'plain'), wTop, 1, '正上框');
             addPiece('下框', sqBucket(fBase, 'plain'), wBot, 1, '正下框');
@@ -1430,9 +1801,9 @@
                 const t = c / (crossCount + 1);
                 cLens.push(Math.max(0, hLeft + (hRight - hLeft) * t - 2 * fw));
               }
-              addGroupedLens('竖中撑', sqBucket(cBase, 'through'), cLens, '正中撑');
+              addGroupedLens('竖中撑', sqBucket(cBase, 'through'), cLens, '正中撑', (rl) => makePunch(rl, frontDist.count, frontDist.pitch, punchDia));
             } else {
-              addPiece('竖中撑', sqBucket(cBase, 'through'), hIn, crossCount, '正中撑');
+              addPiece('竖中撑', sqBucket(cBase, 'through'), hIn, crossCount, '正中撑', makePunch(hIn, frontDist.count, frontDist.pitch, punchDia));
             }
           }
           if (D > 0) {
@@ -1443,22 +1814,20 @@
               addPiece('背框横梁', sqBucket(fBase, 'plain'), W, 2, '背横框');
             }
             if (hasUnequalH) {
-              addPiece('背框左柱', sqBucket(fBase, 'single'), hLeft, 1, '背左柱');
-              addPiece('背框右柱', sqBucket(fBase, 'single'), hRight, 1, '背右柱');
+              addPiece('背框左柱', sqBucket(fBase, 'single'), hLeft, 1, '背左柱', makePunch(hLeft, frontDist.count, frontDist.pitch, punchDia));
+              addPiece('背框右柱', sqBucket(fBase, 'single'), hRight, 1, '背右柱', makePunch(hRight, frontDist.count, frontDist.pitch, punchDia));
             } else {
-              addPiece('背框立柱', sqBucket(fBase, 'single'), H, 2, '背立柱');
+              addPiece('背框立柱', sqBucket(fBase, 'single'), H, 2, '背立柱', makePunch(H, frontDist.count, frontDist.pitch, punchDia));
             }
             if (dIn > 0) {
               addPiece('侧上挑杆', sqBucket(fBase, 'plain'), dIn, 2, '侧上挑');
-              addPiece('侧下挑杆', sqBucket(fBase, 'single'), dIn, 2, '侧下挑');
+              addPiece('侧下挑杆', sqBucket(fBase, 'single'), dIn, 2, '侧下挑', bottomDist ? makePunch(dIn, bottomDist.count, bottomDist.pitch, botW) : null);
             }
           }
         }
 
         const barKey = String(cfg.barLabel || 'Φ22圆管').replace('穿管', '').replace(/\s+/g, '');
         const barBucket = { key: barKey, category: 'bar', badge: '圆管' };
-        let frontDist, sideDist, bottomDist;
-        const offsetToUse = (opts && opts.dir && opts.dir !== cfg.direction) ? 0 : (cfg.barOffset || 0);
 
         // Compute fire-escape bay alignment & replaced jamb bar indices
         let fireW = reqFireW;
@@ -1466,7 +1835,6 @@
         let fireGeom = null;
 
         if (dir === 'vertical') {
-          frontDist = calcFixedPitch(wIn, bw, cfg.clearGap, offsetToUse);
           const barLenV = Math.max(0, H - deduct);
 
           if (hasFire) {
@@ -1479,7 +1847,7 @@
 
             // Snap fire-window side(s) to actual round bar positions so 1 (or 2 if center) round bar is replaced by a cross-rail square tube!
             const n = frontDist.count;
-            const barCenterMm = (i) => frontDist.sideGap + bw / 2 + i * frontDist.pitch;
+            const barCenterMm = (i) => frontDist.sideGap + punchDia / 2 + i * frontDist.pitch;
             let jambIndices = [];
             let x1Mm = 0, x2Mm = wIn, fireBars = 0;
 
@@ -1540,24 +1908,24 @@
             if (jambCount > 0) {
               addPiece('消防窗立柱', sqBucket(cBase, 'plain'), fireH, jambCount, '消防立柱');
             }
-            addPiece('消防门上框', sqBucket(fBase, entryPunchType), fireW, 1, '消防上');
-            addPiece('消防门下框', sqBucket(fBase, 'single'), fireW, 1, '消防下');
+            addPiece('消防门上框', sqBucket(fBase, entryPunchType), fireW, 1, '消防上', makePunch(fireW, fireBars, frontDist.pitch, punchDia, true));
+            addPiece('消防门下框', sqBucket(fBase, 'single'), fireW, 1, '消防下', makePunch(fireW, fireBars, frontDist.pitch, punchDia, true));
             addPiece('消防门侧框', sqBucket(fBase, 'plain'), fireH, 2, '消防侧');
 
             // Split main cross-rail(s) when fire window spans 2+ bays; door inner cross-rail is OPTIONAL (off by default!)
             if (splitMainCrossCount > 0) {
               const doorInnerCrossLen = Math.max(0, fireW - 2 * fw);
               if (innerCrossCount > 0 && doorInnerCrossLen > 80) {
-                addPiece('消防门中撑', sqBucket(cBase, 'through'), doorInnerCrossLen, innerCrossCount, '门中撑');
+                addPiece('消防门中撑', sqBucket(cBase, 'through'), doorInnerCrossLen, innerCrossCount, '门中撑', makePunch(doorInnerCrossLen, fireBars, frontDist.pitch, punchDia));
               }
               if (firePos === 'center') {
                 const leftSeg = Math.max(0, Math.round(x1Mm - cw / 2));
                 const rightSeg = Math.max(0, Math.round(wIn - x2Mm - cw / 2));
-                if (leftSeg > 80) addPiece('消防窗左中撑', sqBucket(cBase, 'through'), leftSeg, splitMainCrossCount, '左中撑');
-                if (rightSeg > 80) addPiece('消防窗右中撑', sqBucket(cBase, 'through'), rightSeg, splitMainCrossCount, '右中撑');
+                if (leftSeg > 80) addPiece('消防窗左中撑', sqBucket(cBase, 'through'), leftSeg, splitMainCrossCount, '左中撑', makePunch(leftSeg, Math.max(1, Math.floor((leftSeg - punchDia) / frontDist.pitch) + 1), frontDist.pitch, punchDia));
+                if (rightSeg > 80) addPiece('消防窗右中撑', sqBucket(cBase, 'through'), rightSeg, splitMainCrossCount, '右中撑', makePunch(rightSeg, Math.max(1, Math.floor((rightSeg - punchDia) / frontDist.pitch) + 1), frontDist.pitch, punchDia));
               } else {
                 const sideSeg = Math.max(0, Math.round(wIn - fireW - cw));
-                if (sideSeg > 80) addPiece('消防窗旁中撑', sqBucket(cBase, 'through'), sideSeg, splitMainCrossCount, '旁中撑');
+                if (sideSeg > 80) addPiece('消防窗旁中撑', sqBucket(cBase, 'through'), sideSeg, splitMainCrossCount, '旁中撑', makePunch(sideSeg, Math.max(1, frontDist.count - fireBars - jambCount), frontDist.pitch, punchDia));
               }
             }
 
@@ -1576,7 +1944,7 @@
             if (hasUnequalH) {
               const barLens = [];
               for (let i = 0; i < frontDist.count; i++) {
-                const t = (frontDist.sideGap + bw / 2 + i * frontDist.pitch) / Math.max(1, wIn);
+                const t = (frontDist.sideGap + punchDia / 2 + i * frontDist.pitch) / Math.max(1, wIn);
                 barLens.push(Math.max(0, hLeft + (hRight - hLeft) * t - deduct));
               }
               addGroupedLens('竖圆管', barBucket, barLens, '正竖管');
@@ -1584,8 +1952,7 @@
               addPiece('竖圆管', barBucket, barLenV, frontDist.count, '正竖管');
             }
           }
-          if (D > 0 && dIn > 0) {
-            sideDist = calcFixedPitch(dIn, bw, cfg.clearGap, 0);
+          if (D > 0 && dIn > 0 && sideDist) {
             if (sideDist.count > 0 && barLenV > 0) {
               if (hasUnequalH) {
                 addPiece('左侧圆管', barBucket, Math.max(0, hLeft - deduct), sideDist.count, '左竖管');
@@ -1596,7 +1963,6 @@
             }
           }
         } else {
-          frontDist = calcFixedPitch(hIn, bw, cfg.clearGap, offsetToUse);
           const barLenFrontH = Math.max(0, W - deduct);
           if (hasFire) {
             const bayIdx = firePos === 'left' ? 0 : (firePos === 'center' && crossBays >= 3 ? Math.floor(crossBays / 2) : (crossBays - 1));
@@ -1615,8 +1981,8 @@
             fireGeom = { bayIdx, bayTopMm: yTopMm, bayBotMm: yBotMm, x1Mm: bayLeftMm, x2Mm: bayRightMm, jambIndices: [], jambCount, fireBars, fireW, fireH };
 
             addPiece('消防窗横撑', sqBucket(cBase, 'plain'), fireW, jambCount, '消防横梁');
-            addPiece('消防门左框', sqBucket(fBase, entryPunchType), fireH, 1, '消防左');
-            addPiece('消防门右框', sqBucket(fBase, 'single'), fireH, 1, '消防右');
+            addPiece('消防门左框', sqBucket(fBase, entryPunchType), fireH, 1, '消防左', makePunch(fireH, fireBars, frontDist.pitch, punchDia, true));
+            addPiece('消防门右框', sqBucket(fBase, 'single'), fireH, 1, '消防右', makePunch(fireH, fireBars, frontDist.pitch, punchDia, true));
             addPiece('消防门横框', sqBucket(fBase, 'plain'), fireW, 2, '消防横');
 
             const doorBarLen = Math.max(0, fireW - deduct);
@@ -1630,7 +1996,7 @@
             if (hasUnequalW) {
               const barLens = [];
               for (let i = 0; i < frontDist.count; i++) {
-                const t = (frontDist.sideGap + bw / 2 + i * frontDist.pitch) / Math.max(1, hIn);
+                const t = (frontDist.sideGap + punchDia / 2 + i * frontDist.pitch) / Math.max(1, hIn);
                 barLens.push(Math.max(0, wTop + (wBot - wTop) * t - deduct));
               }
               addGroupedLens('横圆管', barBucket, barLens, '正横管');
@@ -1638,8 +2004,7 @@
               addPiece('横圆管', barBucket, barLenFrontH, frontDist.count, '正横管');
             }
           }
-          if (D > 0 && dIn > 0) {
-            sideDist = frontDist;
+          if (D > 0 && dIn > 0 && sideDist) {
             const barLenSideH = Math.max(0, D - deduct);
             if (sideDist.count > 0 && barLenSideH > 0) {
               addPiece('侧横圆管', barBucket, barLenSideH, sideDist.count * 2, '侧横管');
@@ -1647,20 +2012,7 @@
           }
         }
 
-        if (D > 0 && dIn > 0) {
-          const maxBotCount = Math.max(0, Math.floor((dIn - 10) / Math.max(10, botW + 10)));
-          const autoBotCount = Math.min(maxBotCount, Math.max(1, Math.round((dIn - 60) / (60 + botW))));
-          const hasExplicitBot = cfg.bottomCount !== undefined && cfg.bottomCount !== null && Number.isFinite(Number(cfg.bottomCount));
-          const botCount = hasExplicitBot ? Math.max(0, Math.min(maxBotCount, Math.round(Number(cfg.bottomCount)))) : autoBotCount;
-          const actualBotGap = botCount > 0 ? Math.max(0, (dIn - botCount * botW) / (botCount + 1)) : dIn;
-          bottomDist = {
-            count: botCount,
-            autoCount: autoBotCount,
-            maxCount: maxBotCount,
-            clearGap: actualBotGap,
-            sideGap: actualBotGap,
-            pitch: actualBotGap + botW
-          };
+        if (D > 0 && dIn > 0 && bottomDist) {
           const botLen = Math.max(0, W - deduct);
           const botKey = String(cfg.bottomLabel || '15×15小方管').replace('底面', '').replace(/\s+/g, '');
           const botBucket = { key: botKey, category: 'bottom', badge: '底面小管' };
@@ -1672,13 +2024,14 @@
         const groups = {};
         pieces.forEach((p) => {
           if (!groups[p.pipeLabel]) groups[p.pipeLabel] = { pipeLabel: p.pipeLabel, category: p.category, badge: p.badge, pieces: [] };
-          groups[p.pipeLabel].pieces.push({ len: p.len, qty: p.qtyPerWin * qty, tag: `${winDispName}-${p.tag}`, winName: winDispName, partName: p.part, winArea: area });
+          groups[p.pipeLabel].pieces.push({ len: p.len, qty: p.qtyPerWin * qty, tag: `${winDispName}-${p.tag}`, winName: winDispName, partName: p.part, winArea: area, punch: p.punch || null });
         });
 
         const packedGroups = {};
         let totalSquareSticks = 0;
         Object.keys(groups).forEach((k) => {
-          const pk = pack6m(groups[k].pieces, cfg.stockLen, cfg.kerf);
+          const isPunched = groups[k].category === 'through' || groups[k].category === 'single';
+          const pk = pack6m(groups[k].pieces, cfg.stockLen, cfg.kerf, { holeAligned: isPunched });
           packedGroups[k] = { ...groups[k], pack: pk };
           if (['through', 'single', 'plain'].includes(groups[k].category)) totalSquareSticks += pk.sticks;
         });
@@ -1686,7 +2039,7 @@
 
         return {
           dir, entrySingle, W, H, D, wTop, wBot, hLeft, hRight, hasUnequalW, hasUnequalH, hasUnequalSides,
-          fw, cw, bw, botW, deduct, wIn, hIn, dIn, qty, areaM2, crossCount, crossDist,
+          fw, cw, bw, punchDia, botW, deduct, wIn, hIn, dIn, qty, areaM2, crossCount, crossDist,
           sideCross: dir === 'vertical', hasFire, fireW, fireH, firePos, fireBay, fireGeom,
           frontDist, sideDist, bottomDist, pieces, packedGroups, barPack: barGroup.pack, totalSquareSticks
         };
@@ -1732,13 +2085,14 @@
               tag: `${displayLabel}-${p.tag}`,
               winName: displayLabel,
               partName: p.part,
-              winArea: area
+              winArea: area,
+              punch: p.punch || null
             });
           });
 
           rSingle.pieces.filter((p) => ['through', 'single', 'plain'].includes(p.category)).forEach((p) => {
-            if (!combinedSingleEntrySqGroups[p.pipeLabel]) combinedSingleEntrySqGroups[p.pipeLabel] = [];
-            combinedSingleEntrySqGroups[p.pipeLabel].push({ len: p.len, qty: p.qtyPerWin * q, tag: p.tag, winArea: area });
+            if (!combinedSingleEntrySqGroups[p.pipeLabel]) combinedSingleEntrySqGroups[p.pipeLabel] = { category: p.category, pieces: [] };
+            combinedSingleEntrySqGroups[p.pipeLabel].pieces.push({ len: p.len, qty: p.qtyPerWin * q, tag: p.tag, winArea: area, punch: p.punch || null });
           });
 
           rV.pieces.filter((p) => p.category === 'bar').forEach((p) => {
@@ -1758,7 +2112,8 @@
 
         Object.keys(combinedGroups).forEach((k) => {
           const g = combinedGroups[k];
-          const pk = pack6m(g.pieces, stockLen, kerf);
+          const isPunched = g.category === 'through' || g.category === 'single';
+          const pk = pack6m(g.pieces, stockLen, kerf, { holeAligned: isPunched });
           packedCombined[k] = { ...g, pack: pk };
           if (g.category === 'through') sticksThrough += pk.sticks;
           else if (g.category === 'single') sticksSingle += pk.sticks;
@@ -1769,7 +2124,10 @@
 
         const totalSticks = sticksThrough + sticksSingle + sticksPlain + sticksBar + sticksBottom;
         const curTotalSqSticks = sticksThrough + sticksSingle + sticksPlain;
-        const altTotalSqSticks = Object.values(combinedSingleEntrySqGroups).reduce((sum, pieces) => sum + pack6m(pieces, stockLen, kerf).sticks, 0);
+        const altTotalSqSticks = Object.values(combinedSingleEntrySqGroups).reduce((sum, grp) => {
+          const isPunched = grp.category === 'through' || grp.category === 'single';
+          return sum + pack6m(grp.pieces, stockLen, kerf, { holeAligned: isPunched }).sticks;
+        }, 0);
         const sqSaveSticks = curTotalSqSticks - altTotalSqSticks;
         const hasNonSingleEntry = wins.some((item) => !item.entrySingle);
 
@@ -1875,7 +2233,7 @@
         // Inner round bars + hollow white-filled cross-rails on top
         if (dir === 'vertical') {
           for (let i = 0; i < frontDist.count; i++) {
-            const mmPos = frontDist.sideGap + res.bw / 2 + i * frontDist.pitch;
+            const mmPos = frontDist.sideGap + (res.punchDia || res.bw) / 2 + i * frontDist.pitch;
             const x = inX + (mmPos / Math.max(1, res.wIn)) * inW;
             if (barW >= 2.0) {
               p.push(`<rect x="${(x - barW / 2).toFixed(1)}" y="${inY.toFixed(1)}" width="${barW.toFixed(1)}" height="${inH.toFixed(1)}" fill="#ffffff" stroke="${INK}" stroke-width="0.75"/>`);
@@ -1898,7 +2256,7 @@
           }
         } else {
           for (let i = 0; i < frontDist.count; i++) {
-            const mmPos = frontDist.sideGap + res.bw / 2 + i * frontDist.pitch;
+            const mmPos = frontDist.sideGap + (res.punchDia || res.bw) / 2 + i * frontDist.pitch;
             const y = inY + (mmPos / Math.max(1, res.hIn)) * inH;
             if (barW >= 2.0) {
               p.push(`<rect x="${inX.toFixed(1)}" y="${(y - barW / 2).toFixed(1)}" width="${inW.toFixed(1)}" height="${barW.toFixed(1)}" fill="#ffffff" stroke="${INK}" stroke-width="0.75"/>`);
@@ -1923,7 +2281,7 @@
           // Replaced square jamb bar(s) matching middle cross-rail thickness
           if (dir === 'vertical' && fg.jambIndices) {
             fg.jambIndices.forEach((ji) => {
-              const jMm = frontDist.sideGap + res.bw / 2 + ji * frontDist.pitch;
+              const jMm = frontDist.sideGap + (res.punchDia || res.bw) / 2 + ji * frontDist.pitch;
               const jx = inX + (jMm / Math.max(1, res.wIn)) * inW;
               p.push(`<rect x="${(jx - crossT / 2).toFixed(1)}" y="${fy1.toFixed(1)}" width="${crossT.toFixed(1)}" height="${fhPx.toFixed(1)}" fill="#ffffff" stroke="${INK}" stroke-width="1.05"/>`);
             });
@@ -2032,7 +2390,7 @@
 
         if (dir === 'vertical') {
           for (let i = 0; i < frontDist.count; i++) {
-            const mmPos = frontDist.sideGap + res.bw / 2 + i * frontDist.pitch;
+            const mmPos = frontDist.sideGap + (res.punchDia || res.bw) / 2 + i * frontDist.pitch;
             const x = inX + (mmPos / Math.max(1, res.wIn)) * inW;
             p.push(`<rect x="${(x - barW / 2).toFixed(1)}" y="${inY.toFixed(1)}" width="${barW.toFixed(1)}" height="${inH.toFixed(1)}" fill="${colored ? '#eff6ff' : '#ffffff'}" stroke="${colored ? '#60a5fa' : INK}" stroke-width="0.9"/>`);
           }
@@ -2051,7 +2409,7 @@
           }
         } else {
           for (let i = 0; i < frontDist.count; i++) {
-            const mmPos = frontDist.sideGap + res.bw / 2 + i * frontDist.pitch;
+            const mmPos = frontDist.sideGap + (res.punchDia || res.bw) / 2 + i * frontDist.pitch;
             const y = inY + (mmPos / Math.max(1, res.hIn)) * inH;
             p.push(`<rect x="${inX.toFixed(1)}" y="${(y - barW / 2).toFixed(1)}" width="${inW.toFixed(1)}" height="${barW.toFixed(1)}" fill="${colored ? '#eff6ff' : '#ffffff'}" stroke="${colored ? '#60a5fa' : INK}" stroke-width="0.9"/>`);
           }
@@ -2073,7 +2431,7 @@
           // Draw replaced square jamb bar(s) using middle-cross tube width (flush in the fire bay!)
           if (dir === 'vertical' && fg.jambIndices) {
             fg.jambIndices.forEach((ji) => {
-              const jMm = frontDist.sideGap + res.bw / 2 + ji * frontDist.pitch;
+              const jMm = frontDist.sideGap + (res.punchDia || res.bw) / 2 + ji * frontDist.pitch;
               const jx = inX + (jMm / Math.max(1, res.wIn)) * inW;
               p.push(`<rect x="${(jx - crossT / 2).toFixed(1)}" y="${fy1.toFixed(1)}" width="${crossT.toFixed(1)}" height="${fhPx.toFixed(1)}" fill="${colored ? '#f1f5f9' : '#ffffff'}" stroke="${colored ? '#0f766e' : INK}" stroke-width="1.25"/>`);
             });
@@ -2164,7 +2522,7 @@
           if (sideDist && sideDist.count > 0) {
             if (dir === 'vertical') {
               for (let i = 0; i < sideDist.count; i++) {
-                const mmPos = sideDist.sideGap + res.bw / 2 + i * sideDist.pitch;
+                const mmPos = sideDist.sideGap + (res.punchDia || res.bw) / 2 + i * sideDist.pitch;
                 const x = sInX + (mmPos / Math.max(1, res.dIn)) * sInW;
                 p.push(`<rect x="${(x - barW / 2).toFixed(1)}" y="${inY.toFixed(1)}" width="${barW.toFixed(1)}" height="${inH.toFixed(1)}" fill="${colored ? '#eff6ff' : '#ffffff'}" stroke="${colored ? '#60a5fa' : INK}" stroke-width="0.9"/>`);
               }
@@ -2177,7 +2535,7 @@
               drawFrame(sX, sY, sW, fH, ft, cEntry, C_SINGLE, C_PLAIN, C_PLAIN);
             } else {
               for (let i = 0; i < sideDist.count; i++) {
-                const mmPos = sideDist.sideGap + res.bw / 2 + i * sideDist.pitch;
+                const mmPos = sideDist.sideGap + (res.punchDia || res.bw) / 2 + i * sideDist.pitch;
                 const y = inY + (mmPos / Math.max(1, res.hIn)) * inH;
                 p.push(`<rect x="${sInX.toFixed(1)}" y="${(y - barW / 2).toFixed(1)}" width="${sInW.toFixed(1)}" height="${barW.toFixed(1)}" fill="${colored ? '#eff6ff' : '#ffffff'}" stroke="${colored ? '#60a5fa' : INK}" stroke-width="0.9"/>`);
               }
@@ -2285,8 +2643,23 @@
         return 0;
       }
 
+      // Shared MD3 harmonious per-window color mapping (consistent across Overview cards & Cutting bars)
+      const WIN_PALETTE = [
+        '#2d7a5f', '#3b6ea5', '#c26d2d', '#7c5295',
+        '#b5495b', '#2b7a8c', '#8c6d1f', '#4f5d95',
+        '#6d7f3a', '#a45a52', '#4d7c6f', '#5c5766'
+      ];
+      function buildOrderWinColorMap() {
+        const map = new Map();
+        (app.order.windows || []).forEach((w) => {
+          const lbl = formatWinSpatialLabel(w);
+          if (!map.has(lbl)) map.set(lbl, WIN_PALETTE[map.size % WIN_PALETTE.length]);
+        });
+        return map;
+      }
+
       // Render one Compact Notebook-Style Window Card
-      function renderWindowCardHtml(w, summary, contextMode) {
+      function renderWindowCardHtml(w, summary, contextMode, winColorMap) {
         const c = app.order.craft;
         const isInc = (Number(w.width) || 0) < 200 || (Number(w.height) || 0) < 200;
         const res = isInc ? null : (summary.winResults.get(w.id) || computeWindow(w));
@@ -2380,10 +2753,12 @@
         const c = app.order.craft;
         const allV = hasWins ? app.order.windows.every((w) => w.direction === 'vertical') : c.direction === 'vertical';
         const allH = hasWins ? app.order.windows.every((w) => w.direction === 'horizontal') : c.direction === 'horizontal';
-        const dirAct = 'px-3 rounded-[6px] bg-white text-[#1c1b1f] font-semibold cursor-pointer touch-manipulation transition';
-        const dirIdl = 'px-3 rounded-[6px] text-[#5f5e62] font-medium cursor-pointer touch-manipulation transition';
+        const dirAct = 'px-3.5 bg-[#dce5e1] text-[#1c2e28] font-semibold inline-flex items-center gap-1 cursor-pointer touch-manipulation transition';
+        const dirIdl = 'px-3.5 bg-transparent text-[#5f5e62] hover:bg-black/[0.03] font-medium inline-flex items-center gap-1 cursor-pointer touch-manipulation transition';
         $('btnGlobalDirV').className = allV ? dirAct : dirIdl;
         $('btnGlobalDirH').className = allH ? dirAct : dirIdl;
+        if ($('icoDirV')) $('icoDirV').classList.toggle('hidden', !allV);
+        if ($('icoDirH')) $('icoDirH').classList.toggle('hidden', !allH);
 
         $('globalCrossGapVal').textContent = fmtLen(c.crossMaxGap || 450, 0).replace(/\s+/g, '');
         $('inGlobalGap').step = app.unit === 'cm' ? '0.5' : '5';
@@ -2403,11 +2778,16 @@
         $('globalCraftSummary').textContent = `${cleanFrame} · ${cleanBar}${c.entrySingle ? ' · 上/左改单孔' : ''}`;
         if (!hasWins) return;
 
-        const vAct = 'px-3 rounded-[6px] bg-white text-[#1c1b1f] font-semibold cursor-pointer touch-manipulation';
-        const vIdl = 'px-3 rounded-[6px] text-[#5f5e62] font-medium cursor-pointer touch-manipulation';
+        const vAct = 'px-3 bg-[#dce5e1] text-[#1c2e28] font-semibold inline-flex items-center gap-1 cursor-pointer touch-manipulation transition';
+        const vIdl = 'px-3 bg-transparent text-[#5f5e62] hover:bg-black/[0.03] font-medium inline-flex items-center gap-1 cursor-pointer touch-manipulation transition';
         $('btnViewSide').className = app.galleryView === 'side' ? vAct : vIdl;
         $('btnViewFloor').className = app.galleryView === 'floor' ? vAct : vIdl;
         $('btnViewSize').className = app.galleryView === 'size' ? vAct : vIdl;
+        if ($('icoViewSide')) $('icoViewSide').classList.toggle('hidden', app.galleryView !== 'side');
+        if ($('icoViewFloor')) $('icoViewFloor').classList.toggle('hidden', app.galleryView !== 'floor');
+        if ($('icoViewSize')) $('icoViewSize').classList.toggle('hidden', app.galleryView !== 'size');
+
+        const winColorMap = buildOrderWinColorMap();
 
         // Collect unique Sides (preserve insertion order) and Floors (sorted numeric ascending)
         const sideMap = new Map();
@@ -2431,9 +2811,12 @@
 
         const renderFilterChip = (val, text, act) => {
           const cls = act
-            ? 'btn-gallery-filter h-8 px-3 rounded-[8px] border border-transparent bg-[#dce5e1] text-[#1c2e28] text-[12px] font-semibold inline-flex items-center shrink-0 cursor-pointer touch-manipulation transition'
-            : 'btn-gallery-filter h-8 px-3 rounded-[8px] border border-black/[0.14] text-[#5f5e62] hover:bg-black/[0.03] text-[12px] font-medium inline-flex items-center shrink-0 cursor-pointer touch-manipulation transition';
-          return `<button type="button" data-filter="${escapeHtml(val)}" class="${cls}"><span>${escapeHtml(text)}</span></button>`;
+            ? 'btn-gallery-filter h-8 px-3 rounded-[8px] border border-transparent bg-[#dce5e1] text-[#1c2e28] text-[12px] font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer touch-manipulation transition'
+            : 'btn-gallery-filter h-8 px-3 rounded-[8px] border border-black/[0.14] text-[#5f5e62] hover:bg-black/[0.03] text-[12px] font-medium inline-flex items-center gap-1.5 shrink-0 cursor-pointer touch-manipulation transition';
+          const chk = act
+            ? '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>'
+            : '';
+          return `<button type="button" data-filter="${escapeHtml(val)}" class="${cls}">${chk}<span>${escapeHtml(text)}</span></button>`;
         };
 
         if (app.galleryView === 'side') {
@@ -2466,7 +2849,7 @@
                   <button type="button" data-clone-side="${escapeHtml(sk)}" class="btn-clone-side-next h-8 px-3 rounded-[8px] text-[#5f5e62] hover:text-[#1c1b1f] hover:bg-black/[0.05] active:bg-black/[0.08] text-[12px] font-medium cursor-pointer touch-manipulation shrink-0 transition">+ 下一层</button>
                 </div>
                 <div class="${cardsGridCls}">
-                  ${items.map((w) => renderWindowCardHtml(w, summary, 'side')).join('')}
+                  ${items.map((w) => renderWindowCardHtml(w, summary, 'side', winColorMap)).join('')}
                 </div>
               </div>
             `;
@@ -2499,7 +2882,7 @@
                   <button type="button" data-add-floor="${escapeHtml(fk)}" class="btn-add-to-floor h-8 px-3 rounded-[8px] text-[#5f5e62] hover:text-[#1c1b1f] hover:bg-black/[0.05] active:bg-black/[0.08] text-[12px] font-medium cursor-pointer touch-manipulation transition">+ 本层加窗</button>
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-                  ${items.map((w) => renderWindowCardHtml(w, summary, 'floor')).join('')}
+                  ${items.map((w) => renderWindowCardHtml(w, summary, 'floor', winColorMap)).join('')}
                 </div>
               </div>
             `;
@@ -2510,21 +2893,76 @@
           filterRow.innerHTML = '';
           const sorted = [...app.order.windows].sort((a, b) => (windowArea(b) - windowArea(a)) || (Math.max(b.width, b.height) - Math.max(a.width, a.height)));
           galleryEl.className = 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3';
-          galleryEl.innerHTML = sorted.map((w) => renderWindowCardHtml(w, summary, 'size')).join('');
+          galleryEl.innerHTML = sorted.map((w) => renderWindowCardHtml(w, summary, 'size', winColorMap)).join('');
         }
       }
 
       // ==================== RENDER TAB 2: MATERIALS & LARGEST-FIRST CUTTING CHECKLIST ====================
-      function renderCutting(summary) {
+      function renderCutting(fullSummary) {
         const hasWins = app.order.windows.length > 0;
         $('cuttingEmpty').classList.toggle('hidden', hasWins);
         $('cuttingPopulated').classList.toggle('hidden', !hasWins);
         if (!hasWins) return;
 
+        // 0. Ergonomic Side Scope Filter Bar (lets workshop cut 1 or more sides first!)
+        const sideCounts = new Map();
+        app.order.windows.forEach((w, i) => {
+          ensureWindowSpatial(w, i);
+          sideCounts.set(w.side, (sideCounts.get(w.side) || 0) + Math.max(1, Number(w.qty) || 1));
+        });
+        const allSideKeys = Array.from(sideCounts.keys());
+        app.cuttingSides = (app.cuttingSides || []).filter((s) => sideCounts.has(s));
+        if (app.cuttingSides.length >= allSideKeys.length) app.cuttingSides = [];
+
+        const scopeBar = $('cuttingScopeBar');
+        if (allSideKeys.length > 1) {
+          scopeBar.classList.remove('hidden');
+          const mkScopeChip = (val, label, active) => {
+            const cls = active
+              ? 'btn-cut-scope h-8 px-3 rounded-[8px] border border-transparent bg-[#dce5e1] text-[#1c2e28] text-[12px] font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer touch-manipulation transition'
+              : 'btn-cut-scope h-8 px-3 rounded-[8px] border border-black/[0.14] text-[#5f5e62] hover:bg-black/[0.03] text-[12px] font-medium inline-flex items-center gap-1.5 shrink-0 cursor-pointer touch-manipulation transition';
+            const chk = active
+              ? '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>'
+              : '';
+            return `<button type="button" data-cut-side="${escapeHtml(val)}" class="${cls}">${chk}<span>${escapeHtml(label)}</span></button>`;
+          };
+          const isAllScope = app.cuttingSides.length === 0;
+          scopeBar.innerHTML = [
+            mkScopeChip('__all__', `全部 (${fullSummary.totalWins})`, isAllScope),
+            ...allSideKeys.map((sk) => mkScopeChip(sk, `${sk} (${sideCounts.get(sk)})`, app.cuttingSides.includes(sk)))
+          ].join('');
+          scopeBar.querySelectorAll('.btn-cut-scope').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const s = btn.getAttribute('data-cut-side');
+              if (s === '__all__') {
+                app.cuttingSides = [];
+              } else {
+                const idx = app.cuttingSides.indexOf(s);
+                if (idx >= 0) app.cuttingSides.splice(idx, 1);
+                else app.cuttingSides.push(s);
+                if (app.cuttingSides.length >= allSideKeys.length) app.cuttingSides = [];
+              }
+              renderAll();
+            });
+          });
+        } else {
+          scopeBar.classList.add('hidden');
+          scopeBar.innerHTML = '';
+        }
+
+        const isScoped = app.cuttingSides.length > 0;
+        const scopedWindows = isScoped
+          ? app.order.windows.filter((w) => app.cuttingSides.includes(w.side))
+          : app.order.windows;
+        const summary = isScoped
+          ? computeWholeOrder({ ...app.order, windows: scopedWindows })
+          : fullSummary;
+        const scopeTitleTag = isScoped ? ` · 仅${app.cuttingSides.join('+')}` : '';
+
         // 1. 6m Outsourced Punching & Purchase Summary
         const diffS = summary.sticksVAll - summary.sticksHAll;
-        const allV = app.order.windows.every((w) => w.direction === 'vertical');
-        const allH = app.order.windows.every((w) => w.direction === 'horizontal');
+        const allV = scopedWindows.every((w) => w.direction === 'vertical');
+        const allH = scopedWindows.every((w) => w.direction === 'horizontal');
         let hvMsg = '';
         let hvBtn = '';
         if (diffS > 0) {
@@ -2561,40 +2999,50 @@
         const botBase = (app.order.craft.bottomLabel || '15×15小方管').replace('底面', '').replace(/\s+/g, '');
         const hasBotSticks = summary.sticksBottom > 0;
 
+        const punchedTotalSticks = summary.sticksSingle + summary.sticksThrough;
+        const shopTotalSticks = Math.max(0, summary.totalSticks - punchedTotalSticks);
+        const punchSplitNote = punchedTotalSticks > 0
+          ? `<div class="text-[11px] text-[#5f5e62] mt-1 tabular-nums">外发冲孔 <strong class="text-[#1c1b1f] font-semibold">${punchedTotalSticks}</strong> 支 · 留车间 ${shopTotalSticks} 支</div>`
+          : '';
+
         $('orderMaterialSummary').innerHTML = `
           <div class="flex items-start justify-between gap-3">
             <div>
-              <div class="text-[12px] text-[#5f5e62] font-medium">备料汇总</div>
+              <div class="text-[12px] text-[#5f5e62] font-medium">备料汇总${escapeHtml(scopeTitleTag)}</div>
               <div class="flex items-baseline gap-1.5 mt-1">
                 <span class="text-[28px] font-bold tracking-tight text-[#1c1b1f] tabular-nums leading-none">${summary.totalSticks}</span>
                 <span class="text-[13px] font-medium text-[#5f5e62]">支（6米定尺 · ${summary.totalWins}扇）</span>
               </div>
+              ${punchSplitNote}
             </div>
-            <button id="btnCopyOrderPlan" type="button" class="h-10 px-4 rounded-full bg-[#27272a] hover:bg-[#1c1b1f] active:opacity-85 text-[#faf9f6] text-[13px] font-semibold cursor-pointer touch-manipulation shrink-0">复制清单</button>
+            <button id="btnCopyOrderPlan" type="button" class="h-10 px-4 rounded-full bg-[#27272a] hover:bg-[#1c1b1f] active:opacity-85 text-[#faf9f6] text-[13px] font-semibold inline-flex items-center gap-1.5 cursor-pointer touch-manipulation shrink-0 transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg>
+              <span>复制清单</span>
+            </button>
           </div>
 
           <div class="grid grid-cols-2 ${hasBotSticks ? 'sm:grid-cols-5' : 'sm:grid-cols-4'} gap-2">
-            <div class="rounded-[16px] bg-white/90 px-3.5 py-2.5">
+            <button type="button" data-jump-cat="plain" class="btn-jump-bucket text-left rounded-[16px] bg-white/90 hover:bg-white active:scale-[0.98] px-3.5 py-2.5 cursor-pointer touch-manipulation transition">
               <div class="flex items-center gap-1.5 text-[11px] text-[#5f5e62] font-medium"><span class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span>${escapeHtml(frameBase)}</div>
               <div class="text-[19px] font-bold tabular-nums text-[#1c1b1f] mt-1">${summary.sticksPlain} <span class="text-[11px] font-normal text-[#5f5e62]">支</span></div>
-            </div>
-            <div class="rounded-[16px] bg-white/90 px-3.5 py-2.5">
+            </button>
+            <button type="button" data-jump-cat="single" class="btn-jump-bucket text-left rounded-[16px] bg-white/90 hover:bg-white active:scale-[0.98] px-3.5 py-2.5 cursor-pointer touch-manipulation transition">
               <div class="flex items-center gap-1.5 text-[11px] text-[#5f5e62] font-medium"><span class="w-1.5 h-1.5 rounded-full bg-purple-600"></span>${escapeHtml(frameBase)}单孔</div>
               <div class="text-[19px] font-bold tabular-nums text-[#1c1b1f] mt-1">${summary.sticksSingle} <span class="text-[11px] font-normal text-[#5f5e62]">支</span></div>
-            </div>
-            <div class="rounded-[16px] bg-white/90 px-3.5 py-2.5">
+            </button>
+            <button type="button" data-jump-cat="through" class="btn-jump-bucket text-left rounded-[16px] bg-white/90 hover:bg-white active:scale-[0.98] px-3.5 py-2.5 cursor-pointer touch-manipulation transition">
               <div class="flex items-center gap-1.5 text-[11px] text-[#5f5e62] font-medium"><span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>${escapeHtml(frameBase)}双孔</div>
               <div class="text-[19px] font-bold tabular-nums text-[#1c1b1f] mt-1">${summary.sticksThrough} <span class="text-[11px] font-normal text-[#5f5e62]">支</span></div>
-            </div>
-            <div class="rounded-[16px] bg-white/90 px-3.5 py-2.5">
+            </button>
+            <button type="button" data-jump-cat="bar" class="btn-jump-bucket text-left rounded-[16px] bg-white/90 hover:bg-white active:scale-[0.98] px-3.5 py-2.5 cursor-pointer touch-manipulation transition">
               <div class="flex items-center gap-1.5 text-[11px] text-[#5f5e62] font-medium"><span class="w-1.5 h-1.5 rounded-full bg-sky-600"></span>${escapeHtml(barBase)}</div>
               <div class="text-[19px] font-bold tabular-nums text-[#1c1b1f] mt-1">${summary.sticksBar} <span class="text-[11px] font-normal text-[#5f5e62]">支</span></div>
-            </div>
+            </button>
             ${hasBotSticks ? `
-            <div class="rounded-[16px] bg-white/90 px-3.5 py-2.5 col-span-2 sm:col-span-1">
+            <button type="button" data-jump-cat="bottom" class="btn-jump-bucket text-left rounded-[16px] bg-white/90 hover:bg-white active:scale-[0.98] px-3.5 py-2.5 col-span-2 sm:col-span-1 cursor-pointer touch-manipulation transition">
               <div class="flex items-center gap-1.5 text-[11px] text-[#5f5e62] font-medium"><span class="w-1.5 h-1.5 rounded-full bg-[#2d7a5f]"></span>${escapeHtml(botBase)}</div>
               <div class="text-[19px] font-bold tabular-nums text-[#1c1b1f] mt-1">${summary.sticksBottom} <span class="text-[11px] font-normal text-[#5f5e62]">支</span></div>
-            </div>` : ''}
+            </button>` : ''}
           </div>
 
           ${extraLines ? `<div class="space-y-1.5 pt-0.5">${extraLines}</div>` : ''}
@@ -2603,6 +3051,19 @@
         // Wire dynamic buttons inside summary card
         const copyBtn = $('btnCopyOrderPlan');
         if (copyBtn) copyBtn.addEventListener('click', () => copyOrderPlanText(summary));
+        $('orderMaterialSummary').querySelectorAll('.btn-jump-bucket').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const cat = btn.getAttribute('data-jump-cat');
+            if (app.cuttingSub !== 'plan') {
+              $('subCutPlan').click();
+            }
+            const target = document.querySelector(`#cuttingBuckets details[data-bucket-cat="${cat}"]`);
+            if (target) {
+              target.open = true;
+              target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          });
+        });
         const dirBtn = $('btnCutQuickSwitchDir');
         if (dirBtn) {
           dirBtn.addEventListener('click', () => applyGlobalDirection(dirBtn.getAttribute('data-target-dir')));
@@ -2621,10 +3082,11 @@
 
         // 2. Progress Bar
         $('cutProgressText').textContent = summary.doneCuts === summary.totalCuts && summary.totalCuts > 0
-          ? `全部下料完成（${summary.doneCuts} / ${summary.totalCuts} 段）`
-          : `已下料 ${summary.doneCuts} / ${summary.totalCuts} 段（${summary.progressPct}%）`;
-        $('cutStickProgressText').textContent = `完成 ${summary.doneBinCount} / ${summary.totalBinCount} 支`;
+          ? `全部下料完成 · ${summary.doneCuts} 段 · ${summary.doneBinCount} 支`
+          : `已下料 ${summary.doneCuts} / ${summary.totalCuts} 段 · 完成 ${summary.doneBinCount} / ${summary.totalBinCount} 支`;
+        $('cutStickProgressText').textContent = `${summary.progressPct}%`;
         $('cutProgressBar').style.width = `${summary.progressPct}%`;
+        $('btnResetChecks').classList.toggle('hidden', summary.doneCuts === 0);
 
         // Sub-tabs visibility
         const isPlan = app.cuttingSub === 'plan';
@@ -2641,8 +3103,27 @@
 
       function renderCuttingBuckets(summary) {
         const orderRank = { plain: 1, single: 2, through: 3, bar: 4, bottom: 5 };
-        const colors = { through: 'bg-amber-600/85', single: 'bg-violet-600/80', plain: 'bg-zinc-700', bar: 'bg-sky-600/85', bottom: 'bg-teal-600/85' };
         const dotColors = { through: 'bg-amber-500', single: 'bg-violet-500', plain: 'bg-zinc-600', bar: 'bg-sky-500', bottom: 'bg-teal-500' };
+        // Curated MD3 harmonious per-window palette (high contrast with white text on 6m bars)
+        const winPalette = [
+          '#2d7a5f', '#3b6ea5', '#c26d2d', '#7c5295',
+          '#b5495b', '#2b7a8c', '#8c6d1f', '#4f5d95',
+          '#6d7f3a', '#a45a52', '#4d7c6f', '#5c5766'
+        ];
+        const winColorMap = new Map();
+        (app.order.windows || []).forEach((w) => {
+          const lbl = formatWinSpatialLabel(w);
+          if (!winColorMap.has(lbl)) {
+            winColorMap.set(lbl, winPalette[winColorMap.size % winPalette.length]);
+          }
+        });
+        const getWinColor = (winName) => {
+          const key = winName || '';
+          if (!winColorMap.has(key)) {
+            winColorMap.set(key, winPalette[winColorMap.size % winPalette.length]);
+          }
+          return winColorMap.get(key);
+        };
         const checkedMap = app.order.checkedCuts || {};
         const stockLen = summary.stockLen;
 
@@ -2658,7 +3139,6 @@
 
         $('cuttingBuckets').innerHTML = buckets.map((g) => {
           const pk = g.pack;
-          const colorCls = colors[g.category] || 'bg-slate-700';
           const dotCls = dotColors[g.category] || 'bg-slate-700';
           const outTag = '';
 
@@ -2681,31 +3161,181 @@
               const pct = Math.min(100, (bin.used / stockLen) * 100);
               const firstCutArea = bin.cuts.length ? (bin.cuts[0].winArea || 0) : 0;
 
-              const segsHtml = bin.cuts.map((c) => {
-                const wPct = Math.max(4, (c.len / stockLen) * 100);
+              const isSqPipeBucket = ['through', 'single', 'plain'].includes(g.category);
+              const isMiter45Part = (partName) => isSqPipeBucket && /^(上框|下框|上下框|立柱|左立柱|右立柱|背框|消防窗(立柱|横撑)|消防门(上框|下框|侧框|左框|右框|横框))/.test(partName || '');
+              const scaleX = 600 / stockLen;
+              const barY = 17;
+              const barH = 20;
+              const barMidY = barY + barH / 2;
+              const barBot = barY + barH;
+              const patId = `trimHat_${g.category}_${bIdx}`;
+
+              // Build clean MD3/CAD-style 6m pipe blueprint SVG (labels above, centered real holes, crisp 45° bevels, 0-6m ruler below)
+              let svgParts = [];
+
+              // 1. Background 6m raw stock pipe
+              svgParts.push(`<rect x="0.5" y="${barY}" width="599" height="${barH}" rx="2.5" fill="#f5f4f0" stroke="rgba(28,27,31,0.14)" stroke-width="1" />`);
+
+              // Faint background holes ONLY near cut boundaries / trim junctions (keeps the middle & tail clean)
+              if (pk.holeAligned && bin.pitch > 0) {
+                const x0 = bin.x0 !== undefined ? bin.x0 : bin.pitch / 2;
+                const cutBounds = [];
+                let tmpCur = 0;
+                bin.cuts.forEach((c) => {
+                  const s = (c.startPos !== undefined) ? c.startPos : tmpCur;
+                  const e = (c.endPos !== undefined) ? c.endPos : (s + c.len);
+                  cutBounds.push(s, e);
+                  tmpCur = e + (app.order.craft.kerf !== undefined ? app.order.craft.kerf : 2);
+                });
+                const nearRadius = bin.pitch * 1.4;
+                for (let hx = x0; hx < stockLen; hx += bin.pitch) {
+                  const nearJunction = cutBounds.some((b) => Math.abs(hx - b) <= nearRadius);
+                  if (!nearJunction) continue;
+                  const sx = (hx * scaleX).toFixed(2);
+                  svgParts.push(`<circle cx="${sx}" cy="${barMidY}" r="2.1" fill="#ffffff" stroke="rgba(28,27,31,0.22)" stroke-width="0.8" />`);
+                }
+              }
+
+              let cursorMm = 0;
+              bin.cuts.forEach((c) => {
+                const startMm = (pk.holeAligned && c.startPos !== undefined) ? c.startPos : cursorMm;
+                const endMm = (pk.holeAligned && c.endPos !== undefined) ? c.endPos : (startMm + c.len);
+
+                // Subtle hatched alignment trim/waste stub before this cut
+                if (pk.holeAligned && c.trimWaste >= 5) {
+                  const tStart = Math.max(0, startMm - c.trimWaste);
+                  const tx = tStart * scaleX;
+                  const tw = Math.max(2.5, (startMm - tStart) * scaleX);
+                  const trimTitle = `对孔损耗 ${fmtLen(c.trimWaste, 1)}`;
+                  svgParts.push(`<rect x="${tx.toFixed(2)}" y="${barY + 0.5}" width="${tw.toFixed(2)}" height="${barH - 1}" fill="url(#${patId})"><title>${escapeHtml(trimTitle)}</title></rect>`);
+                }
+
+                const x1 = startMm * scaleX + 0.6;
+                const x2 = Math.max(x1 + 3, endMm * scaleX - 0.6);
+                const segW = x2 - x1;
                 const isDone = !!checkedMap[c._key];
+                const winColor = getWinColor(c.winName);
+                const is45 = isMiter45Part(c.partName);
                 const shortLen = fmtNum(c.len);
-                return `<div style="width:${wPct.toFixed(2)}%" title="${escapeHtml(c.winName)} · ${escapeHtml(c.partName)}: ${escapeHtml(fmtLen(c.len, 1))}" class="${colorCls} ${isDone ? 'cut-seg-done' : ''} text-white text-[10px] font-bold px-0.5 py-1 border-r border-white/60 truncate text-center">${isDone ? '✓' : shortLen}</div>`;
-              }).join('');
+                const punchTip = c.punch ? `（净距${fmtLen(Math.max(0, c.punch.pitch - c.punch.holeDia), 1).replace(/\.0(?=\s*[a-zA-Z]+$)/, '')} · ${c.punch.holes}孔）` : '';
+                const tipText = `${c.winName} · ${c.partName}${is45 ? ' (两头45°)' : ''}: ${fmtLen(c.len, 1)}${punchTip}`;
+
+                // Segment body: soft tonal fill + crisp colored stroke; true 45° mitered trapezoid for outer frame rails
+                let shapeSvg = '';
+                const fillOp = isDone ? '0.08' : '0.20';
+                const strokeOp = isDone ? '0.42' : '0.92';
+                if (is45) {
+                  const bev = Math.min(6, segW * 0.22);
+                  const pts = `${x1.toFixed(2)},${barY + 0.5} ${x2.toFixed(2)},${barY + 0.5} ${(x2 - bev).toFixed(2)},${barBot - 0.5} ${(x1 + bev).toFixed(2)},${barBot - 0.5}`;
+                  shapeSvg = `<polygon points="${pts}" fill="${winColor}" fill-opacity="${fillOp}" stroke="${winColor}" stroke-opacity="${strokeOp}" stroke-width="1.4" stroke-linejoin="round" />`;
+                } else {
+                  shapeSvg = `<rect x="${x1.toFixed(2)}" y="${barY + 0.5}" width="${segW.toFixed(2)}" height="${barH - 1}" rx="1.5" fill="${winColor}" fill-opacity="${fillOp}" stroke="${winColor}" stroke-opacity="${strokeOp}" stroke-width="1.4" />`;
+                }
+
+                // Punched holes ONLY near the two cut ends / junctions (first 2 & last 2 holes; clean middle!)
+                let holesSvg = '';
+                if (pk.holeAligned && c.punch && c.punch.holes > 0) {
+                  const firstHoleMm = startMm + c.punch.centerMargin;
+                  const totalH = c.punch.holes;
+                  for (let hi = 0; hi < totalH; hi++) {
+                    if (totalH > 4 && hi >= 2 && hi < totalH - 2) continue;
+                    const hMm = firstHoleMm + hi * c.punch.pitch;
+                    const hx = hMm * scaleX;
+                    if (hx > x1 + 1.2 && hx < x2 - 1.2) {
+                      holesSvg += `<circle cx="${hx.toFixed(2)}" cy="${barMidY}" r="2.2" fill="#ffffff" stroke="${winColor}" stroke-opacity="${isDone ? '0.45' : '0.88'}" stroke-width="1" />`;
+                    }
+                  }
+                }
+
+                // Clean length callout ABOVE the pipe (zero collision with holes!)
+                const cx = ((x1 + x2) / 2).toFixed(2);
+                const labelStr = isDone ? `✓ ${shortLen}` : shortLen;
+                const showLabel = segW >= Math.max(18, labelStr.length * 5.2);
+                const textSvg = showLabel
+                  ? `<text x="${cx}" y="${barY - 5}" text-anchor="middle" fill="${isDone ? '#9c9990' : winColor}" font-size="10.5" font-weight="700" font-family="system-ui, sans-serif">${escapeHtml(labelStr)}</text>`
+                  : '';
+
+                svgParts.push(`<g><title>${escapeHtml(tipText)}</title>${shapeSvg}${holesSvg}${textSvg}</g>`);
+                cursorMm = endMm + (app.order.craft.kerf !== undefined ? app.order.craft.kerf : 2);
+              });
+
+              // Optional remainder label above unused tail if wide enough
+              if (rem >= 300) {
+                const remStartX = Math.min(600, bin.used * scaleX);
+                const remW = 600 - remStartX;
+                if (remW >= 32) {
+                  const rcx = (remStartX + remW / 2).toFixed(2);
+                  svgParts.push(`<text x="${rcx}" y="${barY - 5}" text-anchor="middle" fill="#9c9990" font-size="9.5" font-weight="600" font-family="system-ui, sans-serif">余${fmtNum(rem)}</text>`);
+                }
+              }
+
+              // Subtle 0m..6m ruler ticks below the pipe
+              const meters = Math.round(stockLen / 1000);
+              for (let m = 0; m <= meters; m++) {
+                const mx = (m * 1000 * scaleX).toFixed(2);
+                const anchor = m === 0 ? 'start' : (m === meters ? 'end' : 'middle');
+                svgParts.push(`<line x1="${mx}" y1="${barBot + 1.5}" x2="${mx}" y2="${barBot + 4.5}" stroke="rgba(28,27,31,0.18)" stroke-width="0.9" />`);
+                svgParts.push(`<text x="${mx}" y="${barBot + 12}" text-anchor="${anchor}" fill="#9c9990" font-size="8.5" font-weight="500" font-family="system-ui, sans-serif">${m}m</text>`);
+              }
+
+              const stickBarSvg = `
+                <svg viewBox="0 0 600 52" class="w-full h-auto block select-none" aria-label="6米排料示意图">
+                  <defs>
+                    <pattern id="${patId}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                      <rect width="5" height="5" fill="#eceae4" />
+                      <line x1="0" y1="0" x2="0" y2="5" stroke="rgba(180,83,9,0.28)" stroke-width="1.4" />
+                    </pattern>
+                  </defs>
+                  ${svgParts.join('')}
+                </svg>
+              `;
 
               const rowsHtml = bin.cuts.map((c, cIdx) => {
                 const isDone = !!checkedMap[c._key];
+                const prevCut = cIdx > 0 ? bin.cuts[cIdx - 1] : null;
+                const prevIs45 = prevCut ? isMiter45Part(prevCut.partName) : false;
                 // Highlight when a smaller window's short piece utilizes the tail of a bigger window's 6m stick
                 const isTailReuse = cIdx > 0 && firstCutArea > 0 && c.winArea > 0 && c.winArea < firstCutArea * 0.85;
                 const tailBadge = isTailReuse
                   ? '<span class="px-2 py-0.5 rounded-full bg-[#dce5e1] text-[#1c2e28] text-[10px] font-semibold shrink-0">余料配小窗</span>'
                   : '';
 
+                const isSqPipe = isSqPipeBucket;
+                const isMiter45 = isMiter45Part(c.partName);
+
+                // Concise, shop-floor-accurate hole-aligned cutting guide (independent of factory x0 offset!)
+                let stepGuideHtml = '';
+                if (pk.holeAligned && c.punch) {
+                  const lenStr = fmtLen(c.len, 1).replace(/\.0(?=\s*[a-zA-Z]+$)/, '').replace(/\s+/g, '');
+                  const edgeStr = fmtLen(c.punch.edgeMargin, 1).replace(/\.0(?=\s*[a-zA-Z]+$)/, '').replace(/\s+/g, '');
+                  let holeExtra = '';
+                  if (c.punch.residualHoleMm >= 2.5 && c.punch.residualHoleFrac >= 0.12) {
+                    const fracLabel = c.punch.residualHoleFrac >= 0.33 ? '约2/5' : (c.punch.residualHoleFrac >= 0.22 ? '约1/4' : '约1/6');
+                    holeExtra = ` · 两头带${fracLabel}残孔`;
+                  }
+                  const miterPart = isMiter45 ? ' → 两头切45°' : '';
+                  stepGuideHtml = `
+                    <div class="mt-0.5 text-[11px] text-[#5f5e62] tabular-nums leading-snug">
+                      先修头至距孔边 <strong class="font-semibold text-[#1c1b1f]">${edgeStr}</strong> → 量切 ${lenStr}（${c.punch.holes}孔）${miterPart}${holeExtra}
+                    </div>
+                  `;
+                }
+
+                const winColor = getWinColor(c.winName);
+                const divider = cIdx > 0 ? '<div class="mx-3.5 h-px bg-black/[0.05]"></div>' : '';
                 return `
-                  <label class="flex items-center justify-between gap-2.5 min-h-[44px] px-3.5 py-2 ${isDone ? 'opacity-50' : 'active:bg-black/[0.03]'} cursor-pointer transition touch-manipulation">
-                    <div class="flex items-center gap-3 min-w-0">
-                      <input type="checkbox" data-cut-key="${escapeHtml(c._key)}" ${isDone ? 'checked' : ''} class="chk-cut-item w-5 h-5 rounded accent-[#2d7a5f] shrink-0 cursor-pointer" />
+                  ${divider}
+                  <label class="flex items-center justify-between gap-2.5 min-h-[48px] px-3.5 py-2.5 ${isDone ? 'opacity-50' : 'active:bg-black/[0.03]'} cursor-pointer transition touch-manipulation">
+                    <div class="flex items-start gap-3 min-w-0">
+                      <input type="checkbox" data-cut-key="${escapeHtml(c._key)}" ${isDone ? 'checked' : ''} class="chk-cut-item m3-checkbox mt-0.5" />
                       <div class="min-w-0">
                         <div class="flex items-center gap-1.5 flex-wrap">
+                          <span class="w-[18px] h-[18px] rounded-full text-white text-[10px] font-bold inline-flex items-center justify-center shrink-0 tabular-nums" style="background-color:${winColor}">${cIdx + 1}</span>
                           <span class="text-[13px] font-semibold text-[#1c1b1f] ${isDone ? 'line-through text-[#5f5e62]' : ''}">${escapeHtml(c.winName)}</span>
                           <span class="text-[12px] text-[#5f5e62] ${isDone ? 'line-through' : ''}">${escapeHtml(c.partName)}</span>
                           ${tailBadge}
                         </div>
+                        ${stepGuideHtml}
                       </div>
                     </div>
                     <span class="tabular-nums text-[13px] font-semibold ${isDone ? 'line-through text-[#5f5e62]' : 'text-[#1c1b1f]'} shrink-0">${fmtLen(c.len, 1)}</span>
@@ -2714,6 +3344,9 @@
               }).join('');
 
               const keysJson = escapeHtml(JSON.stringify(bin.cuts.map((c) => c._key)));
+              const trimNote = (pk.holeAligned && bin.trimWasteTotal >= 5)
+                ? `（含对孔损 ${fmtLen(bin.trimWasteTotal, 1)}）`
+                : '';
               return `
                 <div class="rounded-[18px] ${bin._allDone ? 'bg-[#dce5e1]/55' : 'bg-[#f5f4f0]'} p-3.5 space-y-2.5">
                   <div class="flex items-center justify-between gap-2">
@@ -2722,35 +3355,44 @@
                         第 ${bIdx + 1} 支 <span class="font-normal text-[#5f5e62]">(${bin._doneCount}/${bin.cuts.length}段)</span>
                       </div>
                       <div class="text-[11px] text-[#5f5e62] tabular-nums">
-                        用 ${fmtLen(bin.used, 0)} · 余 <strong class="${rem > 600 ? 'text-amber-800' : 'text-[#2d7a5f]'}">${fmtLen(rem, 0)}</strong> (${pct.toFixed(0)}%)
+                        用 ${fmtLen(bin.used, 0)}${trimNote} · 余 <strong class="${rem > 600 ? 'text-amber-800' : 'text-[#2d7a5f]'}">${fmtLen(rem, 0)}</strong> (${pct.toFixed(0)}%)
                       </div>
                     </div>
-                    <button type="button" data-stick-keys="${keysJson}" data-stick-all-done="${bin._allDone ? '1' : '0'}" class="btn-toggle-stick h-8 px-3 rounded-[8px] text-[12px] font-semibold shrink-0 cursor-pointer touch-manipulation transition ${bin._allDone ? 'bg-[#2d7a5f] text-white' : 'bg-white border border-black/[0.12] text-[#1c1b1f] active:bg-[#eceae4]'}">
-                      ${bin._allDone ? '已完成' : '整支打勾'}
+                    <button type="button" data-stick-keys="${keysJson}" data-stick-all-done="${bin._allDone ? '1' : '0'}" class="btn-toggle-stick h-8 px-3.5 rounded-full text-[12px] font-semibold inline-flex items-center gap-1 shrink-0 cursor-pointer touch-manipulation transition ${bin._allDone ? 'bg-[#2d7a5f] text-white' : 'bg-white/95 hover:bg-white text-[#1c2e28] shadow-[0_1px_2px_rgba(28,27,31,0.06)] active:scale-[0.97]'}">
+                      ${bin._allDone ? '✓ 已完成' : '整支打勾'}
                     </button>
                   </div>
-                  <div class="w-full h-5 bg-[#eceae4] rounded-full overflow-hidden flex">${segsHtml}</div>
-                  <div class="rounded-[14px] bg-white divide-y divide-black/[0.05] overflow-hidden">${rowsHtml}</div>
+                  ${stickBarSvg}
+                  <div class="rounded-[14px] bg-white overflow-hidden">${rowsHtml}</div>
                 </div>
               `;
             }).join('');
 
+          const gapBadgeStr = pk.holeAligned ? fmtLen(pk.clearGap || pk.pitch, 1).replace(/\.0(?=\s*[a-zA-Z]+$)/, '').replace(/\s+/g, '') : '';
+          const punchBadge = pk.holeAligned
+            ? `<span class="px-2 py-0.5 rounded-[6px] bg-[#eceae4] text-[#5f5e62] text-[10px] font-medium whitespace-nowrap shrink-0">对孔 · 净距${gapBadgeStr}</span>`
+            : '';
+          const bucketMetaLine = pk.holeAligned
+            ? `净用 ${(pk.totalNetLen / 1000).toFixed(2)} m · 对孔损 ${(pk.totalTrimWaste / 1000).toFixed(2)} m · 利用率 ${pk.util.toFixed(1)}%`
+            : `净用 ${(pk.totalNetLen / 1000).toFixed(2)} m · 利用率 ${pk.util.toFixed(1)}% · 大窗长料优先`;
+
           return `
-            <details data-bucket-key="${escapeHtml(g.pipeLabel)}" ${shouldOpen ? 'open' : ''} class="m3-card rounded-[20px] overflow-hidden">
+            <details data-bucket-key="${escapeHtml(g.pipeLabel)}" data-bucket-cat="${escapeHtml(g.category)}" ${shouldOpen ? 'open' : ''} class="bg-white shadow-[0_1px_2px_rgba(28,27,31,0.045),0_0_0_0.5px_rgba(28,27,31,0.04)] rounded-[20px] overflow-hidden">
               <summary class="min-h-[56px] px-4 py-2.5 flex items-center justify-between gap-2 cursor-pointer active:bg-black/[0.02] select-none touch-manipulation">
-                <div class="min-w-0 flex items-center gap-2.5">
+                <div class="min-w-0 flex items-center gap-2">
                   <span class="w-2.5 h-2.5 rounded-full ${dotCls} shrink-0"></span>
                   <span class="text-[14px] font-semibold text-[#1c1b1f] truncate">${escapeHtml(g.pipeLabel)}</span>
+                  ${punchBadge}
                   ${outTag}
                 </div>
                 <div class="flex items-center gap-2 shrink-0 text-[12px] tabular-nums">
                   <span class="font-semibold text-[#1c1b1f]">${pk.sticks}支</span>
-                  <span class="px-2 py-0.5 rounded-full ${bucketAllDone ? 'bg-[#dce5e1] text-[#1c2e28] font-semibold' : 'bg-[#eceae4] text-[#5f5e62]'}">${bucketDoneCuts}/${bucketTotalCuts}</span>
+                  <span class="px-2 py-0.5 rounded-full ${bucketAllDone ? 'bg-[#2d7a5f] text-white font-semibold' : (bucketDoneCuts > 0 ? 'bg-[#dce5e1] text-[#1c2e28] font-semibold' : 'bg-[#eceae4] text-[#5f5e62]')}">${bucketAllDone ? '✓ ' : ''}${bucketDoneCuts}/${bucketTotalCuts}</span>
                   <svg class="details-chevron w-4 h-4 text-[#5f5e62] transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>
                 </div>
               </summary>
               <div class="px-3.5 sm:px-4 pb-4 pt-2 border-t border-black/[0.06] space-y-3">
-                <div class="text-[11px] text-[#5f5e62]">净用 ${(pk.totalNetLen / 1000).toFixed(2)} m · 利用率 ${pk.util.toFixed(1)}% · 大窗长料优先</div>
+                <div class="text-[11px] text-[#5f5e62] leading-relaxed">${bucketMetaLine}</div>
                 ${sticksHtml}
               </div>
             </details>
@@ -2988,17 +3630,7 @@
         selectPipeOption($('selBarPipe'), c.barLabel, c.barWidth);
         selectPipeOption($('selBottomPipe'), c.bottomLabel, c.bottomWidth);
 
-        if (c.direction === 'vertical') {
-          $('punchRuleText').innerHTML = c.entrySingle
-            ? '竖装冲孔：中撑 = <strong>通孔</strong>，上框 + 下框 = <strong>单孔</strong>，左右框 = <strong>光管</strong>'
-            : '竖装冲孔：上框 + 中撑 = <strong>通孔</strong>，下框 = <strong>单孔</strong>，左右框 = <strong>光管</strong>';
-          $('entrySingleLabel').textContent = '上框改用单孔（单孔管余料多时勾选，可少送整管）';
-        } else {
-          $('punchRuleText').innerHTML = c.entrySingle
-            ? '横装冲孔：中撑 = <strong>通孔</strong>，左框 + 右框 = <strong>单孔</strong>，上下框 = <strong>光管</strong>'
-            : '横装冲孔：左框 + 中撑 = <strong>通孔</strong>，右框 = <strong>单孔</strong>，上下框 = <strong>光管</strong>';
-          $('entrySingleLabel').textContent = '左框改用单孔（单孔管余料多时勾选，可少送整管）';
-        }
+        $('entrySingleLabel').textContent = c.direction === 'vertical' ? '上框改用单孔' : '左框改用单孔';
       }
 
       // ==================== SINGLE WINDOW EDITOR MODAL ====================
@@ -3105,14 +3737,49 @@
         $('btnSplitH').className = splitH ? chipOn : chipOff;
         if ($('icoSplitH')) $('icoSplitH').classList.toggle('hidden', !splitH);
 
+        // Adaptive spatial bar layout when split dimensions are active (prevents mobile input clipping)
+        const dimPane = $('edDimRegularPane');
+        const wCell = $('edWCell');
+        const hCell = $('edHCell');
+        const dCell = $('edDCell');
+        const mulSep = $('edDimMulSep');
+        const proSep = $('edDimProtrusionSep');
+        if (dimPane && wCell && hCell && dCell) {
+          if (!splitW && !splitH) {
+            dimPane.className = 'rounded-[16px] bg-[#f5f4f0] p-1.5 flex items-stretch gap-1';
+            wCell.className = 'flex-1 min-w-0 rounded-[12px] px-2 py-2 transition flex flex-col justify-center';
+            hCell.className = 'flex-1 min-w-0 rounded-[12px] px-2 py-2 transition flex flex-col justify-center';
+            dCell.className = 'w-[26%] max-w-[110px] shrink-0 rounded-[12px] px-2 py-2 text-center cursor-text transition flex flex-col justify-center';
+            if (mulSep) mulSep.classList.remove('hidden');
+            if (proSep) proSep.classList.remove('hidden');
+          } else {
+            dimPane.className = 'rounded-[16px] bg-[#f5f4f0] p-1.5 grid grid-cols-2 gap-1';
+            if (mulSep) mulSep.classList.add('hidden');
+            if (proSep) proSep.classList.add('hidden');
+            if (splitW && splitH) {
+              wCell.className = 'col-span-2 px-2 py-2 transition flex flex-col justify-center';
+              hCell.className = 'col-span-2 px-2 py-2 border-t border-black/[0.06] transition flex flex-col justify-center';
+              dCell.className = 'col-span-2 px-2 py-2 border-t border-black/[0.06] text-center cursor-text transition flex flex-col justify-center';
+            } else if (splitW) {
+              wCell.className = 'col-span-2 px-2 py-2 transition flex flex-col justify-center';
+              hCell.className = 'col-span-1 px-2 py-2 border-t border-black/[0.06] transition flex flex-col justify-center';
+              dCell.className = 'col-span-1 px-2 py-2 border-t border-l border-black/[0.06] text-center cursor-text transition flex flex-col justify-center';
+            } else {
+              wCell.className = 'order-1 col-span-1 px-2 py-2 transition flex flex-col justify-center';
+              dCell.className = 'order-2 col-span-1 px-2 py-2 border-l border-black/[0.06] text-center cursor-text transition flex flex-col justify-center';
+              hCell.className = 'order-3 col-span-2 px-2 py-2 border-t border-black/[0.06] transition flex flex-col justify-center';
+            }
+          }
+        }
+
         // Single-window middle cross-rail readout & controls (calm M3 tonal pill)
         const isAutoCross = res.crossDist.mode === 'auto';
         $('edCrossModeBadge').textContent = res.crossDist.byFire
           ? '按消防窗高推荐'
           : (isAutoCross ? `自动 ≤${fmtLen(res.crossDist.maxGap, 0).replace(/\s+/g, '')}` : '手动');
         $('edCrossModeBadge').className = isAutoCross
-          ? 'px-2 py-0.5 rounded-[6px] bg-[#eceae4] text-[#5f5e62] text-[10px] font-medium'
-          : 'px-2 py-0.5 rounded-[6px] bg-[#dce5e1] text-[#1c2e28] text-[10px] font-semibold';
+          ? 'px-2 py-0.5 rounded-[6px] bg-[#eceae4] text-[#5f5e62] text-[10px] font-medium whitespace-nowrap'
+          : 'px-2 py-0.5 rounded-[6px] bg-[#dce5e1] text-[#1c2e28] text-[10px] font-semibold whitespace-nowrap';
 
         // Sync active state on Side / Floor M3 Filter Chips
         const curSide = normalizeSideLabel(d.side || '前面');
@@ -3290,8 +3957,13 @@
 
       // ==================== COPY ORDER PLAN ====================
       function copyOrderPlanText(summary) {
-        const lines = [`【${app.order.name || '窗罩工单'} · 6米送冲孔与下料排料单】共 ${summary.totalWins} 扇窗`];
-        const sortedWins = [...app.order.windows].sort((a, b) => windowArea(b) - windowArea(a));
+        const isScoped = (app.cuttingSides || []).length > 0;
+        const scopeNote = isScoped ? `（仅${app.cuttingSides.join('+')}）` : '';
+        const targetWins = isScoped
+          ? app.order.windows.filter((w) => app.cuttingSides.includes(w.side))
+          : app.order.windows;
+        const lines = [`【${app.order.name || '窗罩工单'}${scopeNote} · 6米送冲孔与下料排料单】共 ${summary.totalWins} 扇窗`];
+        const sortedWins = [...targetWins].sort((a, b) => windowArea(b) - windowArea(a));
         sortedWins.forEach((w, i) => {
           const r = summary.winResults.get(w.id) || computeWindow(w);
           const sideNote = r.hasUnequalSides
@@ -3306,12 +3978,22 @@
         if (summary.totalFireWins > 0) {
           lines.push(`消防窗配件：合页 ${summary.totalFireWins * 2}个，插销/锁扣 ${summary.totalFireWins}套`);
         }
-        lines.push('--- 逐支 6米锯料排料（先大窗后小窗） ---');
+        lines.push('--- 逐支 6米锯料排料（冲孔管已按孔距对孔） ---');
         Object.values(summary.packedCombined).forEach((g) => {
-          lines.push(`[${g.pipeLabel}]`);
+          const pkGapStr = g.pack.holeAligned ? fmtLen(g.pack.clearGap || g.pack.pitch, 1).replace(/\.0(?=\s*[a-zA-Z]+$)/, '').replace(/\s+/g, '') : '';
+          const pkNote = g.pack.holeAligned ? ` · 对孔排料(净距${pkGapStr})` : '';
+          lines.push(`[${g.pipeLabel}${pkNote}]`);
           g.pack.bins.forEach((b, i) => {
             const rem = Math.max(0, summary.stockLen - b.used);
-            const segStr = b.cuts.map((c) => `${c.winName}(${c.partName.split(' ')[0]}):${fmtLen(c.len, 1)}`).join(' + ');
+            const isSq = ['through', 'single', 'plain'].includes(g.category);
+            const segStr = b.cuts.map((c) => {
+              const is45 = isSq && /^(上框|下框|上下框|立柱|左立柱|右立柱|背框|消防窗(立柱|横撑)|消防门(上框|下框|侧框|左框|右框|横框))/.test(c.partName || '');
+              const ang = isSq ? (is45 ? '两头45°' : '直切') : '';
+              const pInfo = (g.pack.holeAligned && c.punch)
+                ? `[修头距孔边${fmtLen(c.punch.edgeMargin, 1).replace(/\.0(?=\s*[a-zA-Z]+$)/, '').replace(/\s+/g, '')}→量切${fmtLen(c.len, 1).replace(/\.0(?=\s*[a-zA-Z]+$)/, '').replace(/\s+/g, '')}(${c.punch.holes}孔)${is45 ? '→两头45°' : ''}]`
+                : '';
+              return `${c.winName}(${c.partName.split(' ')[0]}):${fmtLen(c.len, 1)}${pInfo}`;
+            }).join(' + ');
             lines.push(`  第${i + 1}支: ${segStr} (余料 ${fmtLen(rem, 1)})`);
           });
         });
@@ -3941,8 +4623,8 @@
         const isSide = batchState.mode === 'side';
         const isFloor = batchState.mode === 'floor';
         const isText = batchState.mode === 'text';
-        const mAct = 'px-3 rounded-[6px] bg-white text-[#1c1b1f] font-semibold cursor-pointer touch-manipulation';
-        const mIdl = 'px-3 rounded-[6px] text-[#5f5e62] font-medium cursor-pointer touch-manipulation';
+        const mAct = 'px-2.5 sm:px-3 rounded-[6px] bg-white text-[#1c1b1f] font-semibold whitespace-nowrap cursor-pointer touch-manipulation';
+        const mIdl = 'px-2.5 sm:px-3 rounded-[6px] text-[#5f5e62] font-medium whitespace-nowrap cursor-pointer touch-manipulation';
         $('btnBatchModeSide').className = isSide ? mAct : mIdl;
         $('btnBatchModeFloor').className = isFloor ? mAct : mIdl;
         $('btnBatchModeText').className = isText ? mAct : mIdl;
@@ -4179,16 +4861,22 @@
       });
 
       // Tab 2 Cutting Checklist Events
+      const cutSegAct = 'px-3.5 bg-[#dce5e1] text-[#1c2e28] font-semibold inline-flex items-center gap-1 cursor-pointer touch-manipulation transition';
+      const cutSegIdl = 'px-3.5 bg-transparent text-[#5f5e62] hover:bg-black/[0.03] font-medium inline-flex items-center gap-1 cursor-pointer touch-manipulation transition';
       $('subCutPlan').addEventListener('click', () => {
         app.cuttingSub = 'plan';
-        $('subCutPlan').className = 'px-3 rounded-[6px] bg-white text-[#1c1b1f] font-semibold cursor-pointer touch-manipulation';
-        $('subBomTable').className = 'px-3 rounded-[6px] text-[#5f5e62] font-medium cursor-pointer touch-manipulation';
+        $('subCutPlan').className = cutSegAct;
+        $('subBomTable').className = cutSegIdl;
+        if ($('icoSubCutPlan')) $('icoSubCutPlan').classList.remove('hidden');
+        if ($('icoSubBomTable')) $('icoSubBomTable').classList.add('hidden');
         renderAll();
       });
       $('subBomTable').addEventListener('click', () => {
         app.cuttingSub = 'bom';
-        $('subBomTable').className = 'px-3 rounded-[6px] bg-white text-[#1c1b1f] font-semibold cursor-pointer touch-manipulation';
-        $('subCutPlan').className = 'px-3 rounded-[6px] text-[#5f5e62] font-medium cursor-pointer touch-manipulation';
+        $('subBomTable').className = cutSegAct;
+        $('subCutPlan').className = cutSegIdl;
+        if ($('icoSubBomTable')) $('icoSubBomTable').classList.remove('hidden');
+        if ($('icoSubCutPlan')) $('icoSubCutPlan').classList.add('hidden');
         renderAll();
       });
       $('chkHideDoneSticks').addEventListener('change', (e) => { app.hideDoneSticks = e.target.checked; renderAll(); });

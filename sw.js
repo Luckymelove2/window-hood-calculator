@@ -1,4 +1,4 @@
-const CACHE_NAME = 'window-hood-pwa-v4';
+const CACHE_NAME = 'window-hood-pwa-v5';
 
 const PRECACHE_URLS = [
   './',
